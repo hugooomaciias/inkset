@@ -1,0 +1,122 @@
+import { Plus, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createImageElement } from '../../lib/designFactory'
+import { ACCEPTED_IMAGES, importSticker } from '../../lib/images'
+import { deleteSticker, listStickers, putAsset, type Sticker } from '../../lib/localDb'
+import { requestSync, useAccount } from '../../store/accountStore'
+import { useEditor } from '../../store/editorStore'
+import type { Design } from '../../types/design'
+import { Button } from '../ui/Button'
+
+interface Props {
+  design: Design
+  onError: (message: string) => void
+}
+
+export function StickersPanel({ design, onError }: Props) {
+  const userId = useAccount((s) => s.userId)
+  const dataVersion = useAccount((s) => s.dataVersion)
+  const addElement = useEditor((s) => s.addElement)
+  const [stickers, setStickers] = useState<Sticker[] | null>(null)
+  const [removing, setRemoving] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+
+  const reload = useCallback(() => listStickers(userId).then(setStickers, () => setStickers([])), [userId])
+  useEffect(() => void reload(), [reload, dataVersion])
+
+  const upload = async (files: File[]) => {
+    for (const file of files) {
+      try {
+        await importSticker(file, userId)
+      } catch {
+        onError(`No se ha podido añadir «${file.name}». Prueba con una imagen PNG, JPG o WebP.`)
+      }
+    }
+    await reload()
+    requestSync()
+  }
+
+  const use = async ({ id, blob, width, height }: Sticker) => {
+    try {
+      // El diseño guarda su propia copia: borrar el sticker de la biblioteca no lo estropea.
+      await putAsset({ id, blob, width, height, createdAt: Date.now() })
+      addElement(createImageElement(design.size, { id, width, height }))
+    } catch {
+      onError('No se ha podido añadir el sticker.')
+    }
+  }
+
+  const remove = async (sticker: Sticker) => {
+    await deleteSticker(sticker).catch(() => onError('No se ha podido borrar el sticker.'))
+    await reload()
+    requestSync()
+  }
+
+  const empty = stickers?.length === 0
+  const deleting = removing && !empty
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <Button className="flex-1 px-3! whitespace-nowrap" onClick={() => input.current!.click()}>
+          <Plus /> Añadir
+        </Button>
+        {!empty && (
+          <Button
+            variant={deleting ? 'primary' : 'secondary'}
+            className="flex-1 px-3!"
+            onClick={() => setRemoving(!deleting)}
+          >
+            {deleting ? 'Listo' : 'Borrar'}
+          </Button>
+        )}
+      </div>
+      {empty && (
+        <p className="text-ink-soft">
+          Guarda aquí los stickers que uses a menudo. Los PNG con fondo transparente quedan mejor.
+        </p>
+      )}
+      <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-3">
+        {stickers?.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              aria-label={deleting ? 'Borrar sticker' : 'Añadir sticker al diseño'}
+              onClick={() => void (deleting ? remove(s) : use(s))}
+              className="relative grid aspect-square w-full place-items-center rounded-xl border border-line bg-white p-1.5 hover:border-wine"
+            >
+              <StickerImage blob={s.blob} />
+              {deleting && (
+                <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-wine text-paper">
+                  <X className="size-4" />
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept={ACCEPTED_IMAGES}
+        className="hidden"
+       
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])]
+          e.target.value = ''
+          void upload(files)
+        }}
+      />
+    </div>
+  )
+}
+
+function StickerImage({ blob }: { blob: Blob }) {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    const next = URL.createObjectURL(blob)
+    setUrl(next)
+    return () => URL.revokeObjectURL(next)
+  }, [blob])
+  return url ? <img src={url} alt="" draggable={false} className="max-h-full max-w-full object-contain" /> : null
+}

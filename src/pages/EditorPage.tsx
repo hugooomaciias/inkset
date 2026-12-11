@@ -8,6 +8,7 @@ import {
   Redo2,
   Ruler,
   SlidersHorizontal,
+  Sticker,
   Type,
   Undo2,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ import { ElementActions } from '../components/editor/ElementActions'
 import { ElementPanel } from '../components/editor/ElementPanel'
 import { ExportDialog } from '../components/editor/ExportDialog'
 import { LayersPanel } from '../components/editor/LayersPanel'
+import { StickersPanel } from '../components/editor/StickersPanel'
 import { SizePanel } from '../components/editor/SizePanel'
 import { ToolButton } from '../components/editor/ToolButton'
 import { BottomSheet } from '../components/ui/BottomSheet'
@@ -30,17 +32,20 @@ import { useShortcuts } from '../hooks/useShortcuts'
 import { createImageElement, createTextElement } from '../lib/designFactory'
 import { ACCEPTED_IMAGES, importImage } from '../lib/images'
 import { getDesign } from '../lib/localDb'
+import { useAccount } from '../store/accountStore'
 import { useEditor, useSelectedElement } from '../store/editorStore'
 
-type Panel = 'background' | 'layers' | 'size' | 'element'
+type Panel = 'background' | 'stickers' | 'layers' | 'size' | 'element'
 
 const PANEL_TITLES: Record<Panel, string> = {
   background: 'Fondo',
+  stickers: 'Mis stickers',
   layers: 'Capas',
   size: 'Tamaño',
   element: 'Editar',
 }
 
+const PENDING_LABEL = 'Guardado en este dispositivo'
 const SAVE_LABELS = { saved: 'Guardado', saving: 'Guardando…', error: 'No se ha podido guardar' }
 
 export function EditorPage() {
@@ -89,6 +94,12 @@ function Editor() {
   const selected = useSelectedElement()
   const desktop = useIsDesktop()
   const status = useAutosave()
+  const userId = useAccount((s) => s.userId)
+  const sync = useAccount((s) => s.sync)
+  const saveLabel =
+    status !== 'saved' || !userId
+      ? SAVE_LABELS[status]
+      : { idle: 'Guardado en tu cuenta', syncing: 'Guardando…', offline: PENDING_LABEL, error: PENDING_LABEL }[sync]
   useShortcuts()
 
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -140,6 +151,7 @@ function Editor() {
 
   const renderPanel = (p: Panel) => {
     if (p === 'background') return <BackgroundPanel design={design} onPickImage={() => pickImage('background')} />
+    if (p === 'stickers') return <StickersPanel design={design} onError={setError} />
     if (p === 'layers') return <LayersPanel design={design} />
     if (p === 'size') return <SizePanel design={design} />
     return selected && <ElementPanel key={selected.id} el={selected} />
@@ -157,6 +169,12 @@ function Editor() {
         onClick={() => toggle('background')}
       />
       <ToolButton icon={ImageIcon} label="Imagen" onClick={() => pickImage('element')} />
+      <ToolButton
+        icon={Sticker}
+        label="Stickers"
+        active={activePanel === 'stickers'}
+        onClick={() => toggle('stickers')}
+      />
       <ToolButton icon={Type} label="Texto" onClick={addText} />
       <ToolButton icon={Layers} label="Capas" active={activePanel === 'layers'} onClick={() => toggle('layers')} />
       <ToolButton icon={Ruler} label="Tamaño" active={activePanel === 'size'} onClick={() => toggle('size')} />
@@ -185,7 +203,7 @@ function Editor() {
             role="status"
             className={`truncate px-1.5 text-xs ${status === 'error' ? 'font-bold text-wine' : 'text-ink-soft'}`}
           >
-            {SAVE_LABELS[status]}
+            {saveLabel}
             <span className="hidden sm:inline"> · {modelName(design.modelId)}</span>
           </p>
         </div>

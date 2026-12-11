@@ -1,18 +1,22 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { AccountButton } from '../components/AccountButton'
 import { SizeFields } from '../components/editor/SizeFields'
 import { Button, IconButton } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
 import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS, modelName } from '../data/kindleModels'
 import { createDesign } from '../lib/designFactory'
 import { clearImageCache } from '../lib/images'
-import { deleteDesign, listDesigns, putDesign, requestPersistence, type StoredDesign } from '../lib/localDb'
+import { createStoredDesign, deleteDesign, listDesigns, requestPersistence, type StoredDesign } from '../lib/localDb'
+import { supabase } from '../lib/supabase'
 import { formatMm } from '../lib/units'
+import { requestSync, useAccount } from '../store/accountStore'
 import type { InsertSize } from '../types/design'
 
 export function HomePage() {
   const navigate = useNavigate()
+  const { ready, userId, sync, dataVersion } = useAccount()
   const [designs, setDesigns] = useState<StoredDesign[] | null>(null)
   const [choosing, setChoosing] = useState(false)
   const [deleting, setDeleting] = useState<StoredDesign | null>(null)
@@ -20,18 +24,21 @@ export function HomePage() {
 
   const reload = useCallback(
     () =>
-      listDesigns().then(setDesigns, () => {
+      listDesigns(userId).then(setDesigns, () => {
         setDesigns([])
         setError('Este navegador no permite guardar datos. Si estás en una ventana privada, abre una normal.')
       }),
-    [],
+    [userId],
   )
   useEffect(() => {
-    void reload()
+    if (ready) void reload()
+  }, [reload, ready, dataVersion])
+  useEffect(() => {
+    requestSync()
     // Al salir del editor todavía se puede estar guardando la última miniatura.
     const timer = setTimeout(() => {
       clearImageCache()
-      void reload()
+      if (useAccount.getState().ready) void reload()
     }, 1200)
     return () => clearTimeout(timer)
   }, [reload])
@@ -39,7 +46,7 @@ export function HomePage() {
   const create = async (modelId: string, size?: InsertSize) => {
     try {
       const design = createDesign(modelId, size)
-      await putDesign(design, null)
+      await createStoredDesign(design, userId)
       requestPersistence()
       void navigate(`/editor/${design.id}`)
     } catch {
@@ -55,11 +62,14 @@ export function HomePage() {
           <h1 className="text-4xl sm:text-5xl">Inkset</h1>
           <p className="mt-1 text-lg text-ink-soft">Láminas para la carcasa de tu Kindle</p>
         </div>
-        {designs && designs.length > 0 && (
-          <Button variant="primary" onClick={() => setChoosing(true)}>
-            <Plus /> Nuevo diseño
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {designs && designs.length > 0 && (
+            <Button variant="primary" onClick={() => setChoosing(true)}>
+              <Plus /> Nuevo diseño
+            </Button>
+          )}
+          <AccountButton />
+        </div>
       </header>
 
       {error && (
@@ -68,6 +78,11 @@ export function HomePage() {
         </p>
       )}
 
+      {designs?.length === 0 && userId && sync === 'syncing' && (
+        <p role="status" className="mb-6 text-ink-soft">
+          Buscando los diseños de tu cuenta…
+        </p>
+      )}
       {designs?.length === 0 && (
         <section>
           <h2 className="mb-1 text-2xl">¿Qué Kindle tienes?</h2>
@@ -78,7 +93,10 @@ export function HomePage() {
 
       {designs && designs.length > 0 && (
         <section>
-          <h2 className="mb-5 text-2xl">Mis diseños</h2>
+          <h2 className="text-2xl">Mis diseños</h2>
+          <p className="mt-1 mb-5 text-ink-soft empty:hidden">
+            {supabase && !userId && 'Están solo en este dispositivo. Entra para guardarlos en tu cuenta.'}
+          </p>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {designs.map((d) => (
               <li key={d.id} className="flex flex-col">
@@ -107,7 +125,8 @@ export function HomePage() {
       )}
       {deleting && (
         <Dialog title="¿Borrar este diseño?" onClose={() => setDeleting(null)}>
-          <p className="mb-5">«{deleting.design.name}» se borrará de este dispositivo y no se podrá recuperar.</p>
+          <p className="mb-5">«{deleting.design.name}» se borrará {userId ? 'de tu cuenta' : 'de este dispositivo'} y no se podrá
+            recuperar.</p>
           <div className="flex justify-end gap-2">
             <Button onClick={() => setDeleting(null)}>Cancelar</Button>
             <Button
@@ -116,6 +135,7 @@ export function HomePage() {
                 void deleteDesign(deleting.id)
                   .catch(() => setError('No se ha podido borrar el diseño.'))
                   .then(reload)
+                  .then(() => requestSync())
                 setDeleting(null)
               }}
             >
