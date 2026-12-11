@@ -20,6 +20,7 @@ import { EditorCanvas } from '../components/editor/EditorCanvas'
 import { ElementActions } from '../components/editor/ElementActions'
 import { ElementPanel } from '../components/editor/ElementPanel'
 import { ExportDialog } from '../components/editor/ExportDialog'
+import { RealSizeCheck } from '../components/editor/RealSizeCheck'
 import { LayersPanel } from '../components/editor/LayersPanel'
 import { StickersPanel } from '../components/editor/StickersPanel'
 import { SizePanel } from '../components/editor/SizePanel'
@@ -114,6 +115,7 @@ function Editor() {
 
   const [panel, setPanel] = useState<Panel | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [checking, setChecking] = useState(false)
   const [headerRef, headerHeight] = useHeight()
   const [toolbarRef, toolbarHeight] = useHeight()
   const [sheetHeight, setSheetHeight] = useState(0)
@@ -374,6 +376,10 @@ function Editor() {
           <ExportDialog
             design={design}
             onClose={() => setExporting(false)}
+            onCheckSize={() => {
+              setExporting(false)
+              setChecking(true)
+            }}
             onResize={() => {
               setExporting(false)
               setPanel('size')
@@ -381,6 +387,7 @@ function Editor() {
           />
         )}
       </Presence>
+      {checking && <RealSizeCheck design={design} onClose={() => setChecking(false)} />}
     </div>
   )
 }

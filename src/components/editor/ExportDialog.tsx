@@ -19,9 +19,11 @@ interface Props {
   onClose: () => void
   /** Solo desde el editor, que es donde se puede cambiar. */
   onResize?: () => void
+  /** Para ver el diseño a tamaño real en la pantalla. */
+  onCheckSize?: () => void
 }
 
-export function ExportDialog({ design, onClose, onResize }: Props) {
+export function ExportDialog({ design, onClose, onResize, onCheckSize }: Props) {
   const [format, setFormat] = useState<Format>(design ? 'pdf' : 'a4')
   const [cutLine, setCutLine] = useState(true)
   const [choices, setChoices] = useState<SheetChoice[]>(() => (design ? defaultChoice(design) : []))
@@ -104,6 +106,15 @@ export function ExportDialog({ design, onClose, onResize }: Props) {
                 ? `Al medir el insert con una regla, debe dar ${formatMm(design.size.widthMm)} × ${formatMm(design.size.heightMm)} mm.`
                 : 'Al medir cada lámina con una regla, debe dar lo que pone en su modelo de Kindle.'}
             </p>
+            {onCheckSize && (
+              <button
+                type="button"
+                className="mr-4 min-h-11 text-sm font-semibold text-wine underline"
+                onClick={onCheckSize}
+              >
+                Comprobar a tamaño real
+              </button>
+            )}
             {onResize && (
               <button type="button" className="min-h-11 text-sm font-semibold text-wine underline" onClick={onResize}>
                 Cambiar el tamaño

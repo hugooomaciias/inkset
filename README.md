@@ -114,6 +114,10 @@ y corregirlo en ese archivo, o en cada diseño desde «Exportar → Cambiar el t
 
 ## Imprimir
 
+Sin impresora se puede comprobar en «Exportar → Comprobar a tamaño real»: se ajusta la escala de la pantalla
+con una tarjeta bancaria (85,6 × 53,98 mm) o una regla, y después se pone la funda encima del diseño. La
+escala se guarda en el navegador para cada pantalla y nivel de zoom.
+
 Imprime siempre al **100 % («tamaño real»)**, sin «ajustar a la página». Antes de gastar papel bueno,
 haz una prueba en papel normal y mídela con una regla.
 
