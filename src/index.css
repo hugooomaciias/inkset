@@ -9,8 +9,7 @@
   --color-ink-soft: #6b5a50;
   --color-wine: #8c2f39;
   --color-wine-dark: #74242d;
-  --font-sans: 'Nunito', system-ui, sans-serif;
-  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
   --shadow-soft: 0 1px 3px rgb(59 47 42 / 0.12);
   --shadow-sheet: 0 -6px 28px rgb(59 47 42 / 0.16);
 }
@@ -29,7 +28,6 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
     font-weight: 700;
     text-wrap: balance;
   }

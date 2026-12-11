@@ -108,7 +108,7 @@ export function HomePage() {
                 </Link>
                 <div className="mt-3 flex items-start justify-between gap-1">
                   <div className="min-w-0">
-                    <p className="truncate font-serif font-bold">{d.design.name || 'Sin nombre'}</p>
+                    <p className="truncate font-bold">{d.design.name || 'Sin nombre'}</p>
                     <p className="text-sm text-ink-soft">{modelName(d.design.modelId)}</p>
                   </div>
                   <IconButton label={`Borrar ${d.design.name}`} onClick={() => setDeleting(d)} className="-mt-2 -mr-2">

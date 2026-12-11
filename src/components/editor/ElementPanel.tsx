@@ -114,7 +114,7 @@ function TextFields({ el, update }: { el: TextElement; update: Update }) {
           active={el.italic}
           disabled={!font.italic}
           onClick={() => update({ italic: !el.italic })}
-          className="size-13! border border-line font-serif italic"
+          className="size-13! border border-line italic"
         >
           C
         </IconButton>

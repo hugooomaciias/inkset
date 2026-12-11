@@ -215,7 +215,7 @@ function Editor() {
         <div className="min-w-0 flex-1">
           <input
             aria-label="Nombre del diseño"
-            className="w-full max-w-sm truncate rounded-lg bg-transparent px-1.5 font-serif text-base font-bold"
+            className="w-full max-w-sm truncate rounded-lg bg-transparent px-1.5 text-base font-bold"
             value={design.name}
             maxLength={80}
             onChange={(e) => rename(e.target.value)}
