@@ -2,10 +2,12 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AccountButton } from '../components/AccountButton'
+import { InstallButton } from '../components/InstallButton'
 import { SizeFields } from '../components/editor/SizeFields'
 import { Button, IconButton } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
 import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS, modelName } from '../data/kindleModels'
+import { useObjectUrl } from '../hooks/useObjectUrl'
 import { createDesign } from '../lib/designFactory'
 import { clearImageCache } from '../lib/images'
 import { createStoredDesign, deleteDesign, listDesigns, requestPersistence, type StoredDesign } from '../lib/localDb'
@@ -62,12 +64,13 @@ export function HomePage() {
           <h1 className="text-4xl sm:text-5xl">Inkset</h1>
           <p className="mt-1 text-lg text-ink-soft">Láminas para la carcasa de tu Kindle</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {designs && designs.length > 0 && (
             <Button variant="primary" onClick={() => setChoosing(true)}>
               <Plus /> Nuevo diseño
             </Button>
           )}
+          <InstallButton />
           <AccountButton />
         </div>
       </header>
@@ -149,13 +152,7 @@ export function HomePage() {
 }
 
 function Thumbnail({ stored: { design, thumbnail } }: { stored: StoredDesign }) {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    if (!thumbnail) return
-    const next = URL.createObjectURL(thumbnail)
-    setUrl(next)
-    return () => URL.revokeObjectURL(next)
-  }, [thumbnail])
+  const url = useObjectUrl(thumbnail)
   const { widthMm, heightMm, radiusMm } = design.size
   return (
     <span

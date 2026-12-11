@@ -6,15 +6,19 @@ import './index.css'
 import { EditorPage } from './pages/EditorPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { UpdateNotice } from './components/UpdateNotice'
+import { listenForInstallPrompt } from './lib/install'
 import { initAccount } from './store/accountStore'
 
 if (window.location.hash.includes('error_code=')) {
   window.history.replaceState(null, '', `/entrar${window.location.hash}`)
 }
+listenForInstallPrompt()
 initAccount()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <UpdateNotice />
     <BrowserRouter>
       <Routes>
         <Route path="/editor/:id" element={<EditorPage />} />
