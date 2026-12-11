@@ -60,6 +60,24 @@ tengas, entra antes en tu cuenta en los dos sitios.
 Después de abrirla una vez con conexión, se puede diseñar y exportar sin ella. Cuando hay una versión
 nueva, la app avisa y se actualiza al pulsar «Actualizar».
 
+## Plantillas
+
+«Nuevo diseño» abre una biblioteca con más de 80 plantillas: destacados, las cuatro estaciones, novela romántica,
+novela fantástica y dark romance. Cada una se puede personalizar en el editor o usar tal cual, y se adapta a
+las medidas del Kindle. También se puede empezar con el lienzo en blanco.
+
+Al usarla, la plantilla se copia como un diseño normal: cada dibujo y cada texto es una capa que se puede
+mover, cambiar o borrar.
+
+Los dibujos son propios y están hechos por código, en SVG. «Destacados» se inspira en varias sagas, pero no
+usa portadas, logotipos, ilustraciones ni citas de los libros. Para añadir una plantilla:
+
+1. Escribe su función en el archivo de su categoría, en `src/templates/`. Recibe el tamaño de la página y
+   devuelve el fondo y las capas.
+2. Usa las piezas de `kit.ts`, `plants.ts`, `things.ts`, `creatures.ts` y `stickers.ts`. `stick` les pone el
+   borde blanco de pegatina.
+3. No escribas texto dentro de un dibujo: usa `txt`, para que se pueda editar y salga con su fuente.
+
 ## Quitar el fondo de una foto
 
 Al añadir una foto en «Stickers», la app ofrece quitarle el fondo. También se puede hacer con una imagen
@@ -183,6 +201,7 @@ vuelve a desplegar para que se aplique.
 
 ```
 src/
+  templates/    Plantillas de la biblioteca y los dibujos con los que se montan
   data/         Modelos de Kindle, fuentes y paletas
   types/        Formato de un diseño (todo en milímetros)
   store/        Estado del editor, historial de deshacer y cuenta
@@ -191,8 +210,9 @@ src/
   hooks/        Gestos, autoguardado y atajos de teclado
   components/
     editor/     Lienzo y paneles
+    templates/  Vistas previas de las plantillas
     ui/         Botones, campos, diálogos y panel inferior
-  pages/        Portada, mis diseños, editor y acceso
+  pages/        Portada, mis diseños, plantillas, editor y acceso
 supabase/
   migrations/   Tabla, buckets y reglas de acceso
 ```

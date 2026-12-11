@@ -9,10 +9,9 @@ import { Button, IconButton } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
 import { Presence } from '../components/ui/Presence'
 import { useObjectUrl } from '../hooks/useObjectUrl'
-import { createDesign } from '../lib/designFactory'
 import { clearImageCache } from '../lib/images'
 import { designLabel, kindleLabel, kindleSize, type KindleChoice } from '../lib/profile'
-import { createStoredDesign, deleteDesign, listDesigns, requestPersistence, type StoredDesign } from '../lib/localDb'
+import { deleteDesign, listDesigns, type StoredDesign } from '../lib/localDb'
 import { supabase } from '../lib/supabase'
 import { requestSync, useAccount } from '../store/accountStore'
 
@@ -21,7 +20,6 @@ export function HomePage() {
   const { ready, userId, profile, sync, dataVersion } = useAccount()
   const { name, kindle } = profile
   const [designs, setDesigns] = useState<StoredDesign[] | null>(null)
-  const [choosing, setChoosing] = useState(false)
   const [deleting, setDeleting] = useState<StoredDesign | null>(null)
   const [error, setError] = useState<string | null>(null)
   /** Ya se ha mirado si la cuenta tiene diseños, aunque no estén en este dispositivo. */
@@ -51,17 +49,8 @@ export function HomePage() {
     return () => clearTimeout(timer)
   }, [reload])
 
-  const create = async ({ modelId, size }: KindleChoice) => {
-    try {
-      const design = createDesign(modelId, size)
-      await createStoredDesign(design, userId)
-      requestPersistence()
-      void navigate(`/editor/${design.id}`)
-    } catch {
-      setChoosing(false)
-      setError('No se ha podido crear el diseño. Puede que no quede espacio en el dispositivo.')
-    }
-  }
+  /** Antes de diseñar se pasa por la biblioteca de plantillas, que pregunta el Kindle si no lo sabe. */
+  const create = (choice: KindleChoice | null) => void navigate('/plantillas', { state: { kindle: choice } })
 
   return (
     <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
@@ -91,7 +80,7 @@ export function HomePage() {
             {name && <Greeting name={name} className="mt-8" />}
             <h1 className={`mb-3 text-large ${name ? 'mt-2' : 'mt-8'}`}>Crea tu primera lámina</h1>
             <p className="mb-8 text-lead text-ink-soft">Saldrá con las medidas del {kindleLabel(name, kindle)}.</p>
-            <Button variant="primary" className="min-h-14 px-8!" onClick={() => void create(kindle)}>
+            <Button variant="primary" className="min-h-14 px-8!" onClick={() => create(kindle)}>
               <Plus /> Nuevo diseño
             </Button>
           </section>
@@ -102,7 +91,7 @@ export function HomePage() {
             <p className="mb-8 text-lead text-ink-soft">
               Elige el modelo y la lámina tendrá el tamaño justo para su carcasa.
             </p>
-            <ModelChooser customLabel="Crear con estas medidas" onChoose={create} />
+            <ModelChooser customLabel="Seguir con estas medidas" onChoose={create} />
           </section>
         )}
 
@@ -111,11 +100,7 @@ export function HomePage() {
             {name && <Greeting name={name} className="mb-2" />}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-large">Mis diseños</h1>
-              <Button
-                variant="primary"
-                className="max-sm:px-4!"
-                onClick={() => (kindle ? void create(kindle) : setChoosing(true))}
-              >
+              <Button variant="primary" className="max-sm:px-4!" onClick={() => create(kindle)}>
                 <Plus /> Nuevo diseño
               </Button>
             </div>
@@ -146,13 +131,6 @@ export function HomePage() {
       </main>
       <SourceLink />
 
-      <Presence>
-        {choosing && (
-          <Dialog title="¿Para qué Kindle?" onClose={() => setChoosing(false)}>
-            <ModelChooser narrow customLabel="Crear con estas medidas" onChoose={create} />
-          </Dialog>
-        )}
-      </Presence>
       <Presence>
         {deleting && (
           <Dialog title="¿Borrar este diseño?" onClose={() => setDeleting(null)}>

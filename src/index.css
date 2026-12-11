@@ -334,6 +334,29 @@
     animation: write linear both;
   }
 
+  .fade-in {
+    transition: opacity 240ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  /* Filas que se desplazan hacia los lados y llegan al borde de la pantalla. */
+  .shelf {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 1.25rem;
+    @media (width >= 40rem) {
+      scroll-padding-inline: 2rem;
+    }
+  }
+  .shelf > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
   /* Avisos que bajan desde el borde superior. */
   .drop-in {
     transition:

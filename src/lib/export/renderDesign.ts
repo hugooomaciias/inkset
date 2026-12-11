@@ -9,17 +9,22 @@ interface RenderOptions {
   pxPerMm: number
   /** Recorta las esquinas redondeadas y las deja transparentes. */
   roundCorners: boolean
+  /** De dónde salen las imágenes. Por defecto, de las guardadas en el dispositivo. */
+  loadImage?: (assetId: string) => Promise<HTMLImageElement | HTMLCanvasElement>
 }
 
 /** Dibuja el diseño en un canvas a la resolución pedida, sin depender del lienzo de la pantalla. */
-export async function renderDesign(design: Design, { pxPerMm, roundCorners }: RenderOptions) {
+export async function renderDesign(
+  design: Design,
+  { pxPerMm, roundCorners, loadImage = loadAssetImage }: RenderOptions,
+) {
   const { size, background, elements } = design
   const width = Math.round(size.widthMm * pxPerMm)
   const height = Math.round(size.heightMm * pxPerMm)
 
   const [backgroundImage, images] = await Promise.all([
-    background.type === 'image' ? loadAssetImage(background.assetId) : null,
-    Promise.all(elements.map((e) => (e.type === 'image' ? loadAssetImage(e.assetId) : null))),
+    background.type === 'image' ? loadImage(background.assetId) : null,
+    Promise.all(elements.map((e) => (e.type === 'image' ? loadImage(e.assetId) : null))),
     Promise.all(elements.map((e) => (e.type === 'text' ? ensureFont(e) : null))),
   ])
 

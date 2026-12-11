@@ -27,6 +27,7 @@ import {
   MinusSignIcon,
   MoreVerticalIcon,
   PaintBucketIcon,
+  PencilEdit02Icon,
   PlusSignIcon,
   PlusSignSquareIcon,
   PrinterIcon,
@@ -82,6 +83,7 @@ export const Mail = icon(Mail01Icon)
 export const Minus = icon(MinusSignIcon)
 export const MoreVertical = icon(MoreVerticalIcon)
 export const PaintBucket = icon(PaintBucketIcon)
+export const Pencil = icon(PencilEdit02Icon)
 export const Plus = icon(PlusSignIcon)
 export const PlusSquare = icon(PlusSignSquareIcon)
 export const Printer = icon(PrinterIcon)

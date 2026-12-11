@@ -7,10 +7,21 @@ import { coverCrop, gradientPoints } from './geometry'
  * para que lo que se imprime sea exactamente lo que se ve.
  */
 
+/** Las imágenes suelen verse mucho más pequeñas de lo que son: sin esto, los bordes salen dentados. */
+const drawImage = Konva.Image.prototype._sceneFunc
+Konva.Image.prototype._sceneFunc = function (context) {
+  context.setAttr('imageSmoothingQuality', 'high')
+  drawImage.call(this, context)
+}
+
 /** Los textos se miden a 10× y se reducen, porque el navegador redondea mal las fuentes diminutas. */
 const TEXT_UNITS = 10
 
-export function backgroundConfig(bg: Background, size: InsertSize, image?: HTMLImageElement | null): Konva.RectConfig {
+export function backgroundConfig(
+  bg: Background,
+  size: InsertSize,
+  image?: HTMLImageElement | HTMLCanvasElement | null,
+): Konva.RectConfig {
   const box = { x: 0, y: 0, width: size.widthMm, height: size.heightMm }
   if (bg.type === 'color') return { ...box, fill: bg.color, fillPriority: 'color' }
   if (bg.type === 'gradient') {
@@ -24,13 +35,18 @@ export function backgroundConfig(bg: Background, size: InsertSize, image?: HTMLI
     }
   }
   if (!image) return { ...box, fill: '#ffffff', fillPriority: 'color' }
-  const crop = coverCrop({ width: image.naturalWidth, height: image.naturalHeight }, box, bg)
+  const crop = coverCrop(
+    image instanceof HTMLCanvasElement ? image : { width: image.naturalWidth, height: image.naturalHeight },
+    box,
+    bg,
+  )
   const scale = box.width / crop.width
   return {
     ...box,
     // Blanco debajo, por si la imagen tiene transparencia, lo pone quien la dibuja.
     fillPriority: 'pattern',
-    fillPatternImage: image,
+    // Konva solo declara imágenes, pero el navegador también acepta un canvas.
+    fillPatternImage: image as HTMLImageElement,
     fillPatternRepeat: 'no-repeat',
     fillPatternScale: { x: scale, y: scale },
     fillPatternOffset: { x: crop.x, y: crop.y },

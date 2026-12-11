@@ -1,7 +1,7 @@
 import '@fontsource-variable/onest'
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import './data/fonts'
 import './index.css'
 import { EditorPage } from './pages/EditorPage'
@@ -27,12 +27,28 @@ function StartPage() {
   return userId || guest ? <HomePage /> : <LandingPage />
 }
 
+/** Las plantillas pesan bastante y no hacen falta para empezar. */
+const TemplatesPage = lazy(() => import('./pages/TemplatesPage'))
+
+/** La biblioteca de plantillas, solo para quien ya ha entrado. */
+function Library() {
+  const { ready, userId, guest, needsWelcome } = useAccount()
+  if (!ready) return null
+  if (needsWelcome || !(userId || guest)) return <Navigate to="/" replace />
+  return (
+    <Suspense>
+      <TemplatesPage />
+    </Suspense>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <UpdateNotice />
     <BrowserRouter>
       <Routes>
         <Route path="/editor/:id" element={<EditorPage />} />
+        <Route path="/plantillas" element={<Library />} />
         <Route path="/entrar" element={<LoginPage />} />
         <Route path="*" element={<StartPage />} />
       </Routes>
