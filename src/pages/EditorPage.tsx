@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BackgroundPanel } from '../components/editor/BackgroundPanel'
+import { CutoutDialog } from '../components/editor/CutoutDialog'
 import { EditorCanvas } from '../components/editor/EditorCanvas'
 import { ElementActions } from '../components/editor/ElementActions'
 import { ElementPanel } from '../components/editor/ElementPanel'
@@ -31,9 +32,12 @@ import { useIsDesktop } from '../hooks/useMediaQuery'
 import { useShortcuts } from '../hooks/useShortcuts'
 import { createImageElement, createTextElement } from '../lib/designFactory'
 import { ACCEPTED_IMAGES, importImage } from '../lib/images'
-import { getDesign } from '../lib/localDb'
+import { getAsset, getDesign, putAsset } from '../lib/localDb'
+import type { Cutout } from '../lib/removeBackground'
+import { cropPlacement } from '../lib/trim'
 import { useAccount } from '../store/accountStore'
 import { useEditor, useSelectedElement } from '../store/editorStore'
+import type { ImageElement } from '../types/design'
 
 type Panel = 'background' | 'stickers' | 'layers' | 'size' | 'element'
 
@@ -106,6 +110,7 @@ function Editor() {
   const [exporting, setExporting] = useState(false)
   const [sheetHeight, setSheetHeight] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [cutting, setCutting] = useState<{ el: ImageElement; photo: Blob } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const fileTarget = useRef<'element' | 'background'>('element')
 
@@ -145,6 +150,22 @@ function Editor() {
   const addText = () => {
     addElement(createTextElement(design.size))
     setPanel('element')
+  }
+
+  const startCutOut = async (el: ImageElement) => {
+    const asset = await getAsset(el.assetId).catch(() => undefined)
+    if (asset) setCutting({ el, photo: asset.blob })
+    else setError('Esa imagen todavía no se ha descargado. Inténtalo en un momento.')
+  }
+
+  const applyCutOut = async (el: ImageElement, { asset, crop }: Cutout) => {
+    setCutting(null)
+    try {
+      await putAsset(asset)
+      useEditor.getState().updateElement(el.id, { assetId: asset.id, ...cropPlacement(el, crop) })
+    } catch {
+      setError('No se ha podido guardar la imagen recortada.')
+    }
   }
 
   const toggle = (p: Panel) => setPanel((current) => (current === p && !desktop ? null : p))
@@ -260,7 +281,7 @@ function Editor() {
               <>
                 <h2 className="mb-4 text-xl">{selected.type === 'text' ? 'Texto' : 'Imagen'}</h2>
                 <div className="mb-5 grid grid-cols-3 gap-1">
-                  <ElementActions el={selected} design={design} />
+                  <ElementActions el={selected} design={design} onCutOut={startCutOut} />
                 </div>
                 <ElementPanel key={selected.id} el={selected} />
               </>
@@ -292,7 +313,7 @@ function Editor() {
                 active={panel === 'element'}
                 onClick={() => toggle('element')}
               />
-              <ElementActions el={selected} design={design} />
+              <ElementActions el={selected} design={design} onCutOut={startCutOut} />
             </>
           ) : (
             tools
@@ -311,6 +332,15 @@ function Editor() {
           void onFiles(files)
         }}
       />
+      {cutting && (
+        <CutoutDialog
+          photo={cutting.photo}
+          keepLabel="Dejarla como está"
+          useLabel="Usar sin fondo"
+          onKeep={() => setCutting(null)}
+          onUse={(cutout) => void applyCutOut(cutting.el, cutout)}
+        />
+      )}
       {exporting && <ExportDialog design={design} onClose={() => setExporting(false)} />}
     </div>
   )

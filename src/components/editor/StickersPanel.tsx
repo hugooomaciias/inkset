@@ -1,12 +1,14 @@
 import { Plus, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useObjectUrl } from '../../hooks/useObjectUrl'
 import { createImageElement } from '../../lib/designFactory'
-import { ACCEPTED_IMAGES, importSticker } from '../../lib/images'
-import { deleteSticker, listStickers, putAsset, type Sticker } from '../../lib/localDb'
+import { ACCEPTED_IMAGES, hasTransparency, prepareImage } from '../../lib/images'
+import { deleteSticker, listStickers, putAsset, putSticker, type Asset, type Sticker } from '../../lib/localDb'
 import { requestSync, useAccount } from '../../store/accountStore'
 import { useEditor } from '../../store/editorStore'
 import type { Design } from '../../types/design'
 import { Button } from '../ui/Button'
+import { CutoutDialog } from './CutoutDialog'
 
 interface Props {
   design: Design
@@ -19,6 +21,8 @@ export function StickersPanel({ design, onError }: Props) {
   const addElement = useEditor((s) => s.addElement)
   const [stickers, setStickers] = useState<Sticker[] | null>(null)
   const [removing, setRemoving] = useState(false)
+  /** Fotos con fondo recién subidas: se pregunta por cada una antes de guardarla. */
+  const [photos, setPhotos] = useState<Asset[]>([])
   const input = useRef<HTMLInputElement>(null)
 
   const reload = useCallback(() => listStickers(userId).then(setStickers, () => setStickers([])), [userId])
@@ -27,13 +31,24 @@ export function StickersPanel({ design, onError }: Props) {
   const upload = async (files: File[]) => {
     for (const file of files) {
       try {
-        await importSticker(file, userId)
+        const asset = await prepareImage(file)
+        if (await hasTransparency(asset.blob)) await save(asset)
+        else setPhotos((p) => [...p, asset])
       } catch {
         onError(`No se ha podido añadir «${file.name}». Prueba con una imagen PNG, JPG o WebP.`)
       }
     }
+  }
+
+  const save = async (asset: Asset) => {
+    await putSticker({ ...asset, userId, synced: false, deleted: false })
     await reload()
     requestSync()
+  }
+
+  const resolvePhoto = (asset: Asset) => {
+    setPhotos((p) => p.slice(1))
+    save(asset).catch(() => onError('No se ha podido guardar el sticker.'))
   }
 
   const use = async ({ id, blob, width, height }: Sticker) => {
@@ -72,7 +87,7 @@ export function StickersPanel({ design, onError }: Props) {
       </div>
       {empty && (
         <p className="text-ink-soft">
-          Guarda aquí los stickers que uses a menudo. Los PNG con fondo transparente quedan mejor.
+          Guarda aquí los stickers que uses a menudo. Si subes una foto, puedes quitarle el fondo.
         </p>
       )}
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-3">
@@ -107,16 +122,21 @@ export function StickersPanel({ design, onError }: Props) {
           void upload(files)
         }}
       />
+      {photos.length > 0 && (
+        <CutoutDialog
+          key={photos[0].id}
+          photo={photos[0].blob}
+          keepLabel="Guardar con fondo"
+          useLabel="Guardar sticker"
+          onKeep={() => resolvePhoto(photos[0])}
+          onUse={({ asset }) => resolvePhoto(asset)}
+        />
+      )}
     </div>
   )
 }
 
 function StickerImage({ blob }: { blob: Blob }) {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    const next = URL.createObjectURL(blob)
-    setUrl(next)
-    return () => URL.revokeObjectURL(next)
-  }, [blob])
+  const url = useObjectUrl(blob)
   return url ? <img src={url} alt="" draggable={false} className="max-h-full max-w-full object-contain" /> : null
 }

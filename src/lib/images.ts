@@ -1,5 +1,5 @@
 import { newId } from './id'
-import { getAsset, putAsset, putSticker, type Asset } from './localDb'
+import { getAsset, putAsset, type Asset } from './localDb'
 
 /** Suficiente para cubrir el insert más grande (Scribe) a 300 ppp sin agotar la memoria de un móvil. */
 const MAX_SIDE_PX = 3000
@@ -66,20 +66,19 @@ export async function importImage(file: File): Promise<Asset> {
   return asset
 }
 
-/** Añade una imagen a la biblioteca de stickers. */
-export async function importSticker(file: File, userId: string | null) {
-  await putSticker({ ...(await prepareImage(file)), userId, synced: false, deleted: false })
+/** Reduce la imagen si es más grande de lo que se puede llegar a imprimir. */
+export async function prepareImage(file: File): Promise<Asset> {
+  return { id: newId(), ...(await downscale(file, MAX_SIDE_PX)), createdAt: Date.now() }
 }
 
-/** Reduce la imagen si es más grande de lo que se puede llegar a imprimir. */
-async function prepareImage(file: File): Promise<Asset> {
-  const img = await decode(file)
-  let blob: Blob = file
-  let { naturalWidth: width, naturalHeight: height } = img
-  const ratio = MAX_SIDE_PX / Math.max(width, height)
-  if (ratio < 1) {
-    width = Math.round(width * ratio)
-    height = Math.round(height * ratio)
+export async function downscale(source: Blob, maxSide: number): Promise<Pick<Asset, 'blob' | 'width' | 'height'>> {
+  const img = await decode(source)
+  try {
+    const { naturalWidth, naturalHeight } = img
+    const ratio = maxSide / Math.max(naturalWidth, naturalHeight)
+    if (ratio >= 1) return { blob: source, width: naturalWidth, height: naturalHeight }
+    const width = Math.round(naturalWidth * ratio)
+    const height = Math.round(naturalHeight * ratio)
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
@@ -87,9 +86,24 @@ async function prepareImage(file: File): Promise<Asset> {
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(img, 0, 0, width, height)
     // JPEG no admite transparencia: el resto de formatos se guarda en PNG para no perderla.
-    blob = await canvasToBlob(canvas, file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.93)
+    const blob = await canvasToBlob(canvas, source.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.93)
     canvas.width = canvas.height = 0
+    return { blob, width, height }
+  } finally {
+    URL.revokeObjectURL(img.src)
   }
+}
+
+/** Si ya tiene partes transparentes, no hace falta ofrecer quitarle el fondo. */
+export async function hasTransparency(blob: Blob): Promise<boolean> {
+  if (blob.type === 'image/jpeg') return false
+  const img = await decode(blob)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const ctx = canvas.getContext('2d')!
+  ctx.drawImage(img, 0, 0, 64, 64)
   URL.revokeObjectURL(img.src)
-  return { id: newId(), blob, width, height, createdAt: Date.now() }
+  const { data } = ctx.getImageData(0, 0, 64, 64)
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 200) return true
+  return false
 }

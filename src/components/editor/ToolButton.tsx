@@ -16,7 +16,7 @@ export function ToolButton({ icon: Icon, label, active, ...props }: Props) {
       {...props}
     >
       <Icon className="size-6" strokeWidth={1.75} />
-      {label}
+      <span className="whitespace-nowrap">{label}</span>
     </button>
   )
 }
