@@ -19,11 +19,11 @@ if (window.location.hash.includes('error_code=')) {
 listenForInstallPrompt()
 initAccount()
 
-/** La portada, la bienvenida si la cuenta aún no tiene Kindle, o los diseños si ya se ha accedido o se ha elegido seguir sin cuenta. */
+/** La portada, la bienvenida si faltan datos de la cuenta, o los diseños si ya se ha accedido o se ha elegido seguir sin cuenta. */
 function StartPage() {
-  const { ready, userId, guest, needsKindle } = useAccount()
+  const { ready, userId, guest, needsWelcome } = useAccount()
   if (!ready) return null
-  if (userId && needsKindle) return <WelcomePage />
+  if (userId && needsWelcome) return <WelcomePage />
   return userId || guest ? <HomePage /> : <LandingPage />
 }
 

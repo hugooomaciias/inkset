@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { modelName } from '../data/kindleModels'
-import { kindleSize, type KindleChoice } from '../lib/kindleChoice'
+import { kindleLabel, kindleSize, type Profile } from '../lib/profile'
 import { formatMm } from '../lib/units'
-import { requestSync, saveKindle, signOut, useAccount, type SyncState } from '../store/accountStore'
+import { requestSync, saveProfile, signOut, useAccount, type SyncState } from '../store/accountStore'
 import { ModelChooser } from './ModelChooser'
+import { NameForm } from './NameForm'
 import { Button, buttonClass } from './ui/Button'
 import { Dialog } from './ui/Dialog'
 import { Presence } from './ui/Presence'
@@ -18,10 +19,13 @@ const SYNC: Record<SyncState, { icon: typeof Cloud; label: string }> = {
   error: { icon: CloudAlert, label: 'Hay cambios sin subir. Siguen guardados en este dispositivo.' },
 }
 
+const TITLES = { account: 'Tu cuenta', name: 'Cambiar de nombre', kindle: 'Cambiar de Kindle' }
+
 export function AccountButton() {
-  const { ready, userId, email, kindle, sync } = useAccount()
+  const { ready, userId, email, profile, sync } = useAccount()
+  const { name, kindle } = profile
   const [open, setOpen] = useState(false)
-  const [changing, setChanging] = useState(false)
+  const [view, setView] = useState<keyof typeof TITLES>('account')
   const [saving, setSaving] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -49,17 +53,21 @@ export function AccountButton() {
     }
   }
 
+  const goTo = (next: keyof typeof TITLES) => {
+    setError(null)
+    setView(next)
+  }
   const show = () => {
-    setChanging(false)
+    setView('account')
     setError(null)
     setOpen(true)
   }
-  const changeKindle = async (choice: KindleChoice) => {
+  const save = async (changes: Partial<Profile>) => {
     setSaving(true)
     setError(null)
     try {
-      await saveKindle(choice)
-      setChanging(false)
+      await saveProfile(changes)
+      setView('account')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se ha podido guardar.')
     } finally {
@@ -81,8 +89,22 @@ export function AccountButton() {
       </Button>
       <Presence>
         {open && (
-          <Dialog title={changing ? 'Cambiar de Kindle' : 'Tu cuenta'} onClose={() => setOpen(false)}>
-            {changing ? (
+          <Dialog title={TITLES[view]} onClose={() => setOpen(false)}>
+            {view === 'name' && (
+              <>
+                <NameForm
+                  initial={name}
+                  saving={saving}
+                  submitLabel="Guardar"
+                  onSubmit={(value) => void save({ name: value })}
+                />
+                {alert}
+                <Button variant="ghost" className="mt-2 w-full" disabled={saving} onClick={() => goTo('account')}>
+                  Volver
+                </Button>
+              </>
+            )}
+            {view === 'kindle' && (
               <>
                 <p className="mb-4 text-ink-soft">
                   Los diseños nuevos saldrán con sus medidas. Los que ya tienes se quedan como están.
@@ -93,29 +115,46 @@ export function AccountButton() {
                   customLabel="Usar estas medidas"
                   selected={kindle}
                   disabled={saving}
-                  onChoose={(choice) => void changeKindle(choice)}
+                  onChoose={(choice) => void save({ kindle: choice })}
                 />
-                <Button variant="ghost" className="mt-2 w-full" disabled={saving} onClick={() => setChanging(false)}>
+                <Button variant="ghost" className="mt-2 w-full" disabled={saving} onClick={() => goTo('account')}>
                   Volver
                 </Button>
               </>
-            ) : (
+            )}
+            {view === 'account' && (
               <>
-                <p className="font-semibold break-words">{email}</p>
-                <p role="status" className="mt-1 mb-5 text-ink-soft">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    {name && <p className="text-lead font-semibold break-words">{name}</p>}
+                    <p className={`break-words ${name ? 'text-sm text-ink-soft' : 'font-semibold'}`}>{email}</p>
+                  </div>
+                  <Button aria-label={name ? 'Cambiar el nombre' : 'Añadir tu nombre'} onClick={() => goTo('name')}>
+                    {name ? 'Cambiar' : 'Añadir nombre'}
+                  </Button>
+                </div>
+                <p role="status" className="mt-3 mb-5 text-ink-soft">
                   {label}
                 </p>
                 <div className="mb-5 flex items-center justify-between gap-3 rounded-card bg-ink/5 p-4">
                   <div className="min-w-0">
-                    <p className="text-sm text-ink-soft">Tu Kindle</p>
-                    <p className="font-semibold">{kindle ? modelName(kindle.modelId) : 'Sin elegir'}</p>
-                    {size && (
+                    <p className="font-semibold break-words">{kindle ? kindleLabel(name, kindle) : 'Tu Kindle'}</p>
+                    {!kindle && <p className="text-sm text-ink-soft">Sin elegir</p>}
+                    {kindle && size && (
                       <p className="text-sm text-ink-soft">
+                        {name && (
+                          <>
+                            {modelName(kindle.modelId)}
+                            <br />
+                          </>
+                        )}
                         {formatMm(size.widthMm)} × {formatMm(size.heightMm)} mm
                       </p>
                     )}
                   </div>
-                  <Button onClick={() => setChanging(true)}>{kindle ? 'Cambiar' : 'Elegir'}</Button>
+                  <Button aria-label={kindle ? 'Cambiar de Kindle' : 'Elegir tu Kindle'} onClick={() => goTo('kindle')}>
+                    {kindle ? 'Cambiar' : 'Elegir'}
+                  </Button>
                 </div>
                 <div className="grid gap-2">
                   <Button disabled={sync === 'syncing'} onClick={() => requestSync()}>

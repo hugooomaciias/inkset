@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS } from '../data/kindleModels'
-import type { KindleChoice } from '../lib/kindleChoice'
+import type { KindleChoice } from '../lib/profile'
 import { formatMm } from '../lib/units'
 import type { InsertSize } from '../types/design'
 import { SizeFields } from './editor/SizeFields'

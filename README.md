@@ -14,9 +14,9 @@ Al abrir la app sale una portada para acceder o continuar sin cuenta.
 Sin cuenta, los diseños se guardan solo en el navegador donde se crean: si se borran sus datos, se
 pierden. Con cuenta, se guardan también en Supabase.
 
-La primera vez que se accede con una cuenta, la app pregunta qué Kindle tiene y desde entonces «Nuevo
-diseño» usa sus medidas. Se cambia en el botón de la cuenta, **Tu Kindle → Cambiar**. Se guarda en los datos
-del usuario de Supabase (`user_metadata`), así que no necesita ninguna tabla.
+La primera vez que se accede con una cuenta, la app pregunta el nombre y qué Kindle tiene. Desde
+entonces «Nuevo diseño» usa sus medidas. Las dos cosas se cambian en el botón de la cuenta. Se guardan en los
+datos del usuario de Supabase (`user_metadata`), así que no necesitan ninguna tabla.
 
 ## Instalación
 

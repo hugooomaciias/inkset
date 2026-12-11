@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { createSupabaseCloud } from '../lib/cloud'
 import { measureImage, setAssetFetcher } from '../lib/images'
 import { adoptLocalData, forgetSyncedData } from '../lib/localDb'
-import { readKindle, type KindleChoice } from '../lib/kindleChoice'
+import { EMPTY_PROFILE, isComplete, readProfile, writeProfile, type Profile } from '../lib/profile'
 import { AUTH_STORAGE_KEY, supabase } from '../lib/supabase'
 import { downloadAsset, syncAll } from '../lib/sync'
 import { useEditor } from './editorStore'
@@ -15,10 +15,10 @@ interface AccountState {
   ready: boolean
   userId: string | null
   email: string | null
-  /** Modelo con el que se crean los diseños de la cuenta. */
-  kindle: KindleChoice | null
-  /** La cuenta aún no tiene Kindle: hay que preguntarlo antes de empezar. */
-  needsKindle: boolean
+  /** Nombre de la persona y Kindle con cuyas medidas se crean sus diseños. */
+  profile: Profile
+  /** A la cuenta le faltan esos datos: hay que preguntarlos antes de empezar. */
+  needsWelcome: boolean
   /** Ha elegido usar la app sin cuenta. */
   guest: boolean
   sync: SyncState
@@ -33,8 +33,8 @@ export const useAccount = create<AccountState>(() => ({
   ready: supabase === null,
   userId: null,
   email: null,
-  kindle: null,
-  needsKindle: false,
+  profile: EMPTY_PROFILE,
+  needsWelcome: false,
   guest: sessionStorage.getItem(GUEST_KEY) !== null,
   sync: 'idle',
   dataVersion: 0,
@@ -56,7 +56,7 @@ const LAST_USER_KEY = 'inkset-usuario'
 interface LastUser {
   id: string
   email: string | null
-  kindle: KindleChoice | null
+  profile?: Profile
 }
 
 const rememberUser = (user: LastUser) => localStorage.setItem(LAST_USER_KEY, JSON.stringify(user))
@@ -70,15 +70,15 @@ export function initAccount() {
       const { id, email = null } = session.user
       const isNew = useAccount.getState().userId !== id
       setAssetFetcher((assetId) => downloadAsset(cloudFor(id), assetId, measureImage))
-      const kindle = readKindle(session.user.user_metadata)
+      const profile = readProfile(session.user.user_metadata)
       if (!isNew) {
         // Los demás avisos repiten la sesión guardada, que puede ser anterior a un cambio hecho en otro dispositivo.
-        if (event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') setKindle(id, kindle)
+        if (event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') setProfile(id, profile)
         return
       }
-      rememberUser({ id, email, kindle })
+      rememberUser({ id, email, profile })
       // Supabase desaconseja llamarlo de nuevo dentro de este aviso: se deja para después.
-      setTimeout(() => void enter(id, email, kindle))
+      setTimeout(() => void enter(id, email, profile))
       return
     }
     const last = event === 'INITIAL_SESSION' && localStorage.getItem(AUTH_STORAGE_KEY) ? lastUser() : null
@@ -90,8 +90,8 @@ export function initAccount() {
       ready: true,
       userId: last?.id ?? null,
       email: last?.email ?? null,
-      kindle: last?.kindle ?? null,
-      needsKindle: false,
+      profile: last?.profile ?? EMPTY_PROFILE,
+      needsWelcome: false,
       sync: 'idle',
     })
   })
@@ -109,53 +109,54 @@ function lastUser(): LastUser | null {
   }
 }
 
-function setKindle(userId: string, kindle: KindleChoice | null) {
+function setProfile(userId: string, profile: Profile) {
   const { userId: current, email } = useAccount.getState()
   if (current !== userId) return
-  rememberUser({ id: userId, email, kindle })
-  useAccount.setState({ kindle, needsKindle: kindle === null })
+  rememberUser({ id: userId, email, profile })
+  useAccount.setState({ profile, needsWelcome: !isComplete(profile) })
 }
 
-const CHECK_KINDLE_MS = 5000
+const CHECK_PROFILE_MS = 5000
 
-/** El Kindle que tiene ahora la cuenta, o `undefined` si no se ha podido saber. */
-async function fetchKindle(): Promise<KindleChoice | null | undefined> {
-  const timeout = new Promise<undefined>((resolve) => setTimeout(resolve, CHECK_KINDLE_MS))
+/** Los datos que tiene ahora la cuenta, o `undefined` si no se ha podido saber. */
+async function fetchProfile(): Promise<Profile | undefined> {
+  const timeout = new Promise<undefined>((resolve) => setTimeout(resolve, CHECK_PROFILE_MS))
   const request = supabase!.auth.getUser().then(
-    ({ data, error }) => (error ? undefined : readKindle(data.user.user_metadata)),
+    ({ data, error }) => (error ? undefined : readProfile(data.user.user_metadata)),
     () => undefined,
   )
   return Promise.race([request, timeout])
 }
 
-async function enter(userId: string, email: string | null, stored: KindleChoice | null) {
+async function enter(userId: string, email: string | null, stored: Profile) {
   // Antes de mostrar la cuenta, para que los diseños del dispositivo no parezcan haber desaparecido.
   await adoptLocalData(userId).catch(() => undefined)
-  // Solo se pregunta si es seguro que la cuenta no lo tiene: sin conexión, se puede seguir usando la app.
-  const fetched = stored ? undefined : await fetchKindle()
-  const kindle = stored ?? fetched ?? null
-  rememberUser({ id: userId, email, kindle })
+  // Solo se pregunta si es seguro que a la cuenta le falta algo: sin conexión, se puede seguir usando la app.
+  const complete = isComplete(stored)
+  const fetched = complete ? undefined : await fetchProfile()
+  const profile = fetched ?? stored
+  rememberUser({ id: userId, email, profile })
   leaveGuest()
   useAccount.setState((s) => ({
     ready: true,
     userId,
     email,
-    kindle,
-    needsKindle: fetched === null,
+    profile,
+    needsWelcome: fetched !== undefined && !isComplete(fetched),
     dataVersion: s.dataVersion + 1,
   }))
   requestSync()
-  if (!stored) return
+  if (!complete) return
   // Puede haber cambiado en otro dispositivo.
-  const latest = await fetchKindle()
-  if (latest) setKindle(userId, latest)
+  const latest = await fetchProfile()
+  if (latest) setProfile(userId, latest)
 }
 
-/** Guarda el Kindle en la cuenta, así vale para todos sus dispositivos. */
-export async function saveKindle(kindle: KindleChoice) {
-  const { data, error } = await supabase!.auth.updateUser({ data: { kindle } })
+/** Guarda el nombre o el Kindle en la cuenta, así valen para todos sus dispositivos. */
+export async function saveProfile(changes: Partial<Profile>) {
+  const { data, error } = await supabase!.auth.updateUser({ data: writeProfile(changes) })
   if (error) throw new Error(authMessage(error))
-  setKindle(data.user.id, readKindle(data.user.user_metadata))
+  setProfile(data.user.id, readProfile(data.user.user_metadata))
 }
 
 const RETRY_MS = 60_000
@@ -242,7 +243,7 @@ export async function signOut() {
   // Si la sesión ya no existía, Supabase puede no avisar del cierre.
   localStorage.removeItem(LAST_USER_KEY)
   setAssetFetcher(null)
-  useAccount.setState({ userId: null, email: null, kindle: null, needsKindle: false, sync: 'idle' })
+  useAccount.setState({ userId: null, email: null, profile: EMPTY_PROFILE, needsWelcome: false, sync: 'idle' })
 }
 
 function authMessage(error: AuthError): string {

@@ -7,18 +7,18 @@ import { ModelChooser } from '../components/ModelChooser'
 import { Button, IconButton } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
 import { Presence } from '../components/ui/Presence'
-import { modelName } from '../data/kindleModels'
 import { useObjectUrl } from '../hooks/useObjectUrl'
 import { createDesign } from '../lib/designFactory'
 import { clearImageCache } from '../lib/images'
-import { kindleSize, type KindleChoice } from '../lib/kindleChoice'
+import { designLabel, kindleLabel, kindleSize, type KindleChoice } from '../lib/profile'
 import { createStoredDesign, deleteDesign, listDesigns, requestPersistence, type StoredDesign } from '../lib/localDb'
 import { supabase } from '../lib/supabase'
 import { requestSync, useAccount } from '../store/accountStore'
 
 export function HomePage() {
   const navigate = useNavigate()
-  const { ready, userId, kindle, sync, dataVersion } = useAccount()
+  const { ready, userId, profile, sync, dataVersion } = useAccount()
+  const { name, kindle } = profile
   const [designs, setDesigns] = useState<StoredDesign[] | null>(null)
   const [choosing, setChoosing] = useState(false)
   const [deleting, setDeleting] = useState<StoredDesign | null>(null)
@@ -87,10 +87,9 @@ export function HomePage() {
         {designs?.length === 0 && kindle && searched && (
           <section className="mx-auto flex max-w-md flex-col items-center py-10 text-center lg:py-16">
             <KindleOutline kindle={kindle} />
-            <h1 className="mt-8 mb-3 text-large">Crea tu primera lámina</h1>
-            <p className="mb-8 text-lead text-ink-soft">
-              Saldrá con las medidas de tu {kindle.size ? 'carcasa' : modelName(kindle.modelId)}.
-            </p>
+            {name && <p className="mt-8 text-lead text-ink-soft">Hola, {name}</p>}
+            <h1 className={`mb-3 text-large ${name ? 'mt-1' : 'mt-8'}`}>Crea tu primera lámina</h1>
+            <p className="mb-8 text-lead text-ink-soft">Saldrá con las medidas del {kindleLabel(name, kindle)}.</p>
             <Button variant="primary" className="min-h-14 px-8!" onClick={() => void create(kindle)}>
               <Plus /> Nuevo diseño
             </Button>
@@ -108,6 +107,7 @@ export function HomePage() {
 
         {designs && designs.length > 0 && (
           <section>
+            {name && <p className="mb-1 truncate text-lead text-ink-soft">Hola, {name}</p>}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-large">Mis diseños</h1>
               <Button
@@ -127,7 +127,7 @@ export function HomePage() {
                   <div className="mt-3 flex items-start justify-between gap-1">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{d.design.name || 'Sin nombre'}</p>
-                      <p className="text-sm text-ink-soft">{modelName(d.design.modelId)}</p>
+                      <p className="text-sm text-ink-soft">{designLabel(d.design, profile)}</p>
                     </div>
                     <IconButton
                       label={`Borrar ${d.design.name}`}
