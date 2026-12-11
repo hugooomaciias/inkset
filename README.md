@@ -193,7 +193,7 @@ supabase/
 El lienzo y la exportación comparten `src/lib/konvaConfig.ts`, para que lo impreso coincida con lo que
 se ve en pantalla.
 
-## Licencias de terceros
+## Licencia
 
-El recorte de fotos usa [`@imgly/background-removal`](https://github.com/imgly/background-removal-js), con
-licencia **AGPL-3.0**: quien use la app a través de la red tiene derecho a obtener su código fuente.
+Inkset se publica con licencia [AGPL-3.0](LICENSE). El recorte de fotos usa [`@imgly/background-removal`](https://github.com/imgly/background-removal-js), con
+la misma licencia: quien use la app a través de la red tiene derecho a obtener su código fuente.
