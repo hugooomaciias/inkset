@@ -7,12 +7,16 @@ import type { Design } from '../../types/design'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { Segmented } from '../ui/fields'
+import { defaultChoice, SheetPicker, type SheetChoice } from './SheetPicker'
 
-type Format = 'pdf' | 'png'
+type Format = 'pdf' | 'a4' | 'png'
+
+const PREPARE_DELAY_MS = 250
 
 export function ExportDialog({ design, onClose }: { design: Design; onClose: () => void }) {
   const [format, setFormat] = useState<Format>('pdf')
   const [cutLine, setCutLine] = useState(true)
+  const [choices, setChoices] = useState<SheetChoice[]>(() => defaultChoice(design))
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -21,20 +25,31 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
     let alive = true
     setFile(null)
     setError(null)
-    const job =
-      format === 'pdf'
-        ? import('../../lib/export/pdf').then((m) => m.exportPdf(design, { cutLine }))
-        : exportPng(design)
-    job.then(
-      (blob) => alive && setFile(new File([blob], fileName(design.name, format), { type: blob.type })),
-      () => alive && setError('No se ha podido preparar el archivo. Cierra esta ventana y vuelve a intentarlo.'),
-    )
+    if (format === 'a4' && choices.length === 0) return
+    const prepare = async () => {
+      if (format === 'png') return new File([await exportPng(design)], fileName(design.name, 'png'), { type: 'image/png' })
+      const pdf = await import('../../lib/export/pdf')
+      const blob = await (format === 'pdf'
+        ? pdf.exportPdf(design, { cutLine })
+        : pdf.exportSheetsPdf(choices, { cutLine }))
+      const name = format === 'pdf' ? design.name : choices.length === 1 ? `${choices[0].design.name} a4` : 'inkset a4'
+      return new File([blob], fileName(name, 'pdf'), { type: blob.type })
+    }
+    // Espera un momento: al elegir copias se pulsa varias veces seguidas.
+    const timer = setTimeout(() => {
+      prepare().then(
+        (f) => alive && setFile(f),
+        () => alive && setError('No se ha podido preparar el archivo. Cierra esta ventana y vuelve a intentarlo.'),
+      )
+    }, PREPARE_DELAY_MS)
     return () => {
       alive = false
+      clearTimeout(timer)
     }
-  }, [design, format, cutLine])
+  }, [design, format, cutLine, choices])
 
   const { widthMm, heightMm } = design.size
+  const preparing = !file && !error && !(format === 'a4' && choices.length === 0)
   return (
     <Dialog title="Exportar" onClose={onClose}>
       <div className="space-y-5">
@@ -43,11 +58,13 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
           value={format}
           onChange={setFormat}
           options={[
-            { value: 'pdf', label: 'PDF para imprimir' },
-            { value: 'png', label: 'Imagen PNG' },
+            { value: 'pdf', label: 'PDF' },
+            { value: 'a4', label: 'Hoja A4' },
+            { value: 'png', label: 'PNG' },
           ]}
         />
-        {format === 'pdf' ? (
+        {format === 'a4' && <SheetPicker current={design} choices={choices} onChange={setChoices} />}
+        {format !== 'png' ? (
           <label className="flex min-h-12 items-center gap-3">
             <input
               type="checkbox"
@@ -65,8 +82,8 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
           <div>
             <p className="font-bold">Imprime al 100 % («tamaño real»)</p>
             <p className="text-sm">
-              Desactiva «ajustar a la página» en la impresora. Si lo mides con una regla, el insert debe dar{' '}
-              {formatMm(widthMm)} × {formatMm(heightMm)} mm.
+              Desactiva «ajustar a la página» en la impresora. Al medir {format === 'a4' ? `«${design.name}»` : 'el insert'} con
+              una regla, debe dar {formatMm(widthMm)} × {formatMm(heightMm)} mm.
             </p>
           </div>
         </div>
@@ -77,8 +94,8 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
         )}
         <div className="flex gap-2">
           <Button variant="primary" className="flex-1" disabled={!file} onClick={() => file && downloadFile(file)}>
-            {file || error ? <Download /> : <LoaderCircle className="animate-spin" />}
-            {file || error ? 'Descargar' : 'Preparando…'}
+            {preparing ? <LoaderCircle className="animate-spin" /> : <Download />}
+            {preparing ? 'Preparando…' : 'Descargar'}
           </Button>
           {file && canShare(file) && (
             <Button
