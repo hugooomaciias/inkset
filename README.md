@@ -6,11 +6,11 @@ transparente, en la parte trasera de un Kindle. Funciona en el móvil y en el or
 ## Estado
 
 - [x] **Fase 1.** Editor con plantillas, guardado en el dispositivo y exportación a PDF y PNG.
-- [ ] **Fase 2.** Supabase: cuenta, diseños en la nube y biblioteca de stickers.
+- [x] **Fase 2.** Supabase: cuenta, diseños en la nube y biblioteca de stickers.
 - [ ] **Fase 3.** App instalable, quitar el fondo de las fotos y varios inserts por A4.
 
-Por ahora los diseños se guardan solo en el navegador donde se crean. Si se borran los datos del
-navegador, se pierden.
+Sin cuenta, los diseños se guardan solo en el navegador donde se crean: si se borran sus datos, se
+pierden. Con cuenta, se guardan también en Supabase.
 
 ## Instalación
 
@@ -51,15 +51,91 @@ y corregirlo en ese archivo, o en cada diseño desde «Tamaño».
 Imprime siempre al **100 % («tamaño real»)**, sin «ajustar a la página». Antes de gastar papel bueno,
 haz una prueba en papel normal y mídela con una regla.
 
-## Variables de entorno
+## Configurar Supabase
 
-La fase 1 no necesita ninguna. Los archivos `.env` están excluidos de git.
+Sin Supabase la app funciona, pero guarda solo en el dispositivo y no muestra «Entrar».
+
+### 1. Crear el proyecto
+
+1. Entra en [supabase.com/dashboard](https://supabase.com/dashboard) y pulsa **New project**.
+2. Elige nombre, contraseña de la base de datos (guárdala) y una región europea.
+
+### 2. Ejecutar la migración
+
+1. Abre **SQL Editor → New query**.
+2. Pega el contenido de
+   [`supabase/migrations/20261211120000_designs_y_almacenamiento.sql`](supabase/migrations/20261211120000_designs_y_almacenamiento.sql)
+   y pulsa **Run**.
+3. Comprueba que existen la tabla `designs` (**Table Editor**) y los buckets privados `stickers` y
+   `design-assets` (**Storage**).
+
+Con la CLI de Supabase, en su lugar: `npx supabase login`, `npx supabase link` y `npx supabase db push`.
+
+### 3. Direcciones de la app
+
+En **Authentication → URL Configuration**:
+
+- **Site URL**: la dirección de Vercel, por ejemplo `https://inkset.vercel.app`.
+- **Redirect URLs**: añade `https://inkset.vercel.app/**`, `http://localhost:5173/**` y, para probar en el
+  móvil, la de tu red local, por ejemplo `http://192.168.1.20:5173/**`.
+
+### 4. Correo
+
+El correo incluido en Supabase solo sirve para pruebas: envía unos pocos mensajes por hora y solo a
+miembros del proyecto. Para que entre cualquier otra persona hace falta un SMTP propio:
+
+1. Crea una cuenta en un servicio de envío, por ejemplo [Brevo](https://www.brevo.com), y verifica el
+   remitente.
+2. Copia sus datos SMTP en **Authentication → Emails → SMTP Settings** y activa **Enable custom SMTP**.
+3. En **Authentication → Emails → Templates**, edita **Magic Link** y también **Confirm signup**, que es
+   el que puede recibir alguien la primera vez. En los dos:
+
+   ```html
+   <h2>Entra en Inkset</h2>
+   <p>Tu código es:</p>
+   <p style="font-size: 28px; letter-spacing: 6px"><strong>{{ .Token }}</strong></p>
+   <p>También puedes <a href="{{ .ConfirmationURL }}">entrar con este enlace</a>.</p>
+   ```
+
+El código es necesario en el iPhone: el enlace se abre en Safari, que no comparte la sesión con la app
+instalada en la pantalla de inicio.
+
+### 5. Variables de entorno
+
+Copia `.env.example` como `.env.local`, rellénalo y reinicia el servidor:
+
+| Variable | Dónde está |
+| --- | --- |
+| `VITE_SUPABASE_URL` | **Settings → Data API → Project URL** |
+| `VITE_SUPABASE_ANON_KEY` | **Settings → API Keys → Publishable key** (o la antigua `anon`) |
+
+Son públicas: cualquiera puede verlas en el navegador y los datos los protegen las reglas de la
+migración. **No uses nunca aquí la clave `secret` ni la `service_role`**, que se saltan esas reglas.
+
+### 6. Cerrar el registro (recomendado)
+
+Cuando las personas que vayan a usar la app hayan entrado una vez, desactiva **Allow new users to sign
+up** en la configuración de **Authentication**. Así nadie más podrá crear cuentas.
+
+Los proyectos gratuitos de Supabase se pausan si pasan un tiempo sin usarse. No se pierde nada: se
+reactivan desde el panel, y mientras tanto los diseños siguen disponibles en cada dispositivo.
+
+### Cómo se sincroniza
+
+- Todo se guarda primero en el dispositivo y se sube después, así que se puede diseñar sin conexión.
+- Al entrar, los diseños que ya había en el dispositivo pasan a la cuenta.
+- Si un diseño cambia en dos dispositivos a la vez, se conservan las dos versiones.
+- Al cerrar la sesión se borra del dispositivo lo que ya está en la cuenta.
 
 ## Desplegar en Vercel
 
 1. En [vercel.com](https://vercel.com), elige **Add New → Project** e importa el repositorio.
 2. Vercel detecta Vite. Deja `npm run build` como comando y `dist` como carpeta de salida.
-3. Pulsa **Deploy**. Cada push a `main` volverá a desplegar la web.
+3. En **Environment Variables**, añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+4. Pulsa **Deploy**. Cada push a `main` volverá a desplegar la web.
+
+Después, pon la dirección definitiva en Supabase (paso 3 de su configuración). Si cambias una variable,
+vuelve a desplegar para que se aplique.
 
 `vercel.json` ya redirige todas las rutas a `index.html`, necesario para abrir un diseño por su dirección.
 
@@ -69,14 +145,16 @@ La fase 1 no necesita ninguna. Los archivos `.env` están excluidos de git.
 src/
   data/         Modelos de Kindle, fuentes y paletas
   types/        Formato de un diseño (todo en milímetros)
-  store/        Estado del editor e historial de deshacer
-  lib/          Unidades, geometría, imágenes y base de datos local
+  store/        Estado del editor, historial de deshacer y cuenta
+  lib/          Unidades, geometría, imágenes, base de datos local y sincronización
     export/     PDF, PNG y miniaturas
   hooks/        Gestos, autoguardado y atajos de teclado
   components/
     editor/     Lienzo y paneles
     ui/         Botones, campos, diálogos y panel inferior
-  pages/        Mis diseños y editor
+  pages/        Mis diseños, editor y entrada
+supabase/
+  migrations/   Tabla, buckets y reglas de acceso
 ```
 
 El lienzo y la exportación comparten `src/lib/konvaConfig.ts`, para que lo impreso coincida con lo que
