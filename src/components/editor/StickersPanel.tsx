@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react'
+import { Close, Plus } from '../ui/icons'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useObjectUrl } from '../../hooks/useObjectUrl'
 import { createImageElement } from '../../lib/designFactory'
@@ -102,7 +102,7 @@ export function StickersPanel({ design, onError }: Props) {
               <StickerImage blob={s.blob} />
               {deleting && (
                 <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-wine text-paper">
-                  <X className="size-4" />
+                  <Close className="size-4" />
                 </span>
               )}
             </button>

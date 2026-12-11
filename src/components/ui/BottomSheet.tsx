@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Close } from './icons'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { IconButton } from './Button'
 
@@ -53,7 +53,7 @@ export function BottomSheet({ title, onClose, onHeight, children }: Props) {
         <span className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-line" />
         <h2 className="text-lg">{title}</h2>
         <IconButton label="Cerrar panel" onClick={onClose}>
-          <X />
+          <Close />
         </IconButton>
       </header>
       <div className="overflow-y-auto overscroll-contain px-5 pt-2 pb-6">{children}</div>

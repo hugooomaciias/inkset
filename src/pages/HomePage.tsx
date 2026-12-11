@@ -1,8 +1,7 @@
-import { CloudOff, Plus, Trash2 } from 'lucide-react'
+import { CloudOff, Plus, Trash } from '../components/ui/icons'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { AccountButton } from '../components/AccountButton'
-import { InstallButton } from '../components/InstallButton'
+import { AppHeader } from '../components/AppHeader'
 import { SourceLink } from '../components/SourceLink'
 import { SizeFields } from '../components/editor/SizeFields'
 import { Button, IconButton } from '../components/ui/Button'
@@ -59,22 +58,9 @@ export function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-full max-w-5xl flex-col px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl sm:text-5xl">Inkset</h1>
-          <p className="mt-1 text-lg text-ink-soft">Láminas para la carcasa de tu Kindle</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {designs && designs.length > 0 && (
-            <Button variant="primary" onClick={() => setChoosing(true)}>
-              <Plus /> Nuevo diseño
-            </Button>
-          )}
-          <InstallButton />
-          <AccountButton />
-        </div>
-      </header>
+    <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+      <AppHeader />
+      <main className="pt-8 lg:pt-10">
 
       {error && (
         <p role="alert" className="mb-6 rounded-2xl border border-wine bg-paper p-4">
@@ -101,7 +87,7 @@ export function HomePage() {
       )}
       {designs?.length === 0 && (
         <section>
-          <h2 className="mb-1 text-2xl">¿Qué Kindle tienes?</h2>
+          <h1 className="mb-1 text-3xl tracking-tight sm:text-4xl">¿Qué Kindle tienes?</h1>
           <p className="mb-5 text-ink-soft">Elige el modelo y la lámina tendrá el tamaño justo para su carcasa.</p>
           <ModelChooser onChoose={create} />
         </section>
@@ -109,7 +95,12 @@ export function HomePage() {
 
       {designs && designs.length > 0 && (
         <section>
-          <h2 className="mb-5 text-2xl">Mis diseños</h2>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-3xl tracking-tight sm:text-4xl">Mis diseños</h1>
+            <Button variant="primary" onClick={() => setChoosing(true)}>
+              <Plus /> Nuevo diseño
+            </Button>
+          </div>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {designs.map((d) => (
               <li key={d.id} className="flex flex-col">
@@ -122,7 +113,7 @@ export function HomePage() {
                     <p className="text-sm text-ink-soft">{modelName(d.design.modelId)}</p>
                   </div>
                   <IconButton label={`Borrar ${d.design.name}`} onClick={() => setDeleting(d)} className="-mt-2 -mr-2">
-                    <Trash2 />
+                    <Trash />
                   </IconButton>
                 </div>
               </li>
@@ -131,6 +122,7 @@ export function HomePage() {
         </section>
       )}
 
+      </main>
       <SourceLink />
 
       {choosing && (
@@ -159,7 +151,7 @@ export function HomePage() {
           </div>
         </Dialog>
       )}
-    </main>
+    </div>
   )
 }
 

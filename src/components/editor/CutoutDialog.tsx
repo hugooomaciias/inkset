@@ -1,4 +1,4 @@
-import { LoaderCircle, Scissors } from 'lucide-react'
+import { Scissors, Spinner } from '../ui/icons'
 import { useEffect, useRef, useState } from 'react'
 import { useObjectUrl } from '../../hooks/useObjectUrl'
 import { cutOut, NothingFoundError, type Cutout } from '../../lib/removeBackground'
@@ -88,7 +88,7 @@ export function CutoutDialog({ photo, keepLabel, useLabel, onKeep, onUse }: Prop
         {state.step === 'working' && (
           <>
             <div role="status" className="flex min-h-12 items-center gap-3 font-bold">
-              <LoaderCircle className="size-5 shrink-0 animate-spin" />
+              <Spinner className="size-5 shrink-0 animate-spin" />
               <span className="flex-1">{state.label}</span>
               {state.fraction !== null && <span className="tabular-nums">{Math.round(state.fraction * 100)} %</span>}
             </div>

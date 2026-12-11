@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Image as ImageIcon, Lock, LockOpen, Trash2, Type } from 'lucide-react'
+import { ArrowDown, ArrowUp, ImageIcon, Lock, Trash, Type, Unlock } from '../ui/icons'
 import { useEditor } from '../../store/editorStore'
 import type { Design } from '../../types/design'
 import { IconButton } from '../ui/Button'
@@ -37,10 +37,10 @@ export function LayersPanel({ design }: { design: Design }) {
                 label={el.locked ? 'Desbloquear' : 'Bloquear'}
                 onClick={() => updateElement(el.id, { locked: !el.locked })}
               >
-                {el.locked ? <Lock /> : <LockOpen />}
+                {el.locked ? <Lock /> : <Unlock />}
               </IconButton>
               <IconButton label="Borrar" disabled={el.locked} onClick={() => removeElement(el.id)}>
-                <Trash2 />
+                <Trash />
               </IconButton>
             </span>
           </li>

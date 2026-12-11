@@ -1,4 +1,4 @@
-import { CircleUserRound, Cloud, CloudAlert, CloudOff, LoaderCircle, LogOut, RefreshCw } from 'lucide-react'
+import { Cloud, CloudAlert, CloudOff, LogOut, Refresh, Spinner, User } from './ui/icons'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
@@ -8,7 +8,7 @@ import { Dialog } from './ui/Dialog'
 
 const SYNC: Record<SyncState, { icon: typeof Cloud; label: string }> = {
   idle: { icon: Cloud, label: 'Todo está guardado en tu cuenta.' },
-  syncing: { icon: LoaderCircle, label: 'Sincronizando…' },
+  syncing: { icon: Spinner, label: 'Sincronizando…' },
   offline: { icon: CloudOff, label: 'Sin conexión. Los cambios se subirán cuando vuelva.' },
   error: { icon: CloudAlert, label: 'Hay cambios sin subir. Siguen guardados en este dispositivo.' },
 }
@@ -23,7 +23,7 @@ export function AccountButton() {
   if (!userId) {
     return (
       <Link to="/entrar" className={buttonClass()}>
-        <CircleUserRound /> Acceder
+        <User /> Acceder
       </Link>
     )
   }
@@ -46,7 +46,7 @@ export function AccountButton() {
     <>
       <Button onClick={() => setOpen(true)} aria-label="Tu cuenta" className="px-3.5!">
         <Icon className={sync === 'syncing' ? 'animate-spin' : sync === 'idle' ? '' : 'text-wine'} />
-        <CircleUserRound />
+        <User />
       </Button>
       {open && (
         <Dialog title="Tu cuenta" onClose={() => setOpen(false)}>
@@ -56,10 +56,10 @@ export function AccountButton() {
           </p>
           <div className="grid gap-2">
             <Button disabled={sync === 'syncing'} onClick={() => requestSync()}>
-              <RefreshCw /> Sincronizar ahora
+              <Refresh /> Sincronizar ahora
             </Button>
             <Button disabled={leaving} onClick={() => void leave()}>
-              {leaving ? <LoaderCircle className="animate-spin" /> : <LogOut />} Cerrar sesión
+              {leaving ? <Spinner className="animate-spin" /> : <LogOut />} Cerrar sesión
             </Button>
           </div>
           {error && (

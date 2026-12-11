@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { InstallButton } from '../components/InstallButton'
+import { AppHeader } from '../components/AppHeader'
 import { ChooseArt, DesignArt, HeroArt, PrintArt } from '../components/LandingArt'
 import { SourceLink } from '../components/SourceLink'
 import { Button, buttonClass } from '../components/ui/Button'
@@ -30,12 +30,7 @@ export function LandingPage() {
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
-      <header className="flex min-h-12 items-center justify-between gap-4">
-        <p className="flex items-center gap-2.5 text-xl font-bold">
-          <img src="/favicon.svg" alt="" className="size-9" /> Inkset
-        </p>
-        <InstallButton />
-      </header>
+      <AppHeader />
 
       <main>
         <section className="grid items-center gap-8 py-10 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:py-16">

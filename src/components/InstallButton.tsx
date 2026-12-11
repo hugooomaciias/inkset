@@ -1,4 +1,4 @@
-import { Download, EllipsisVertical, Share, SquarePlus, type LucideIcon } from 'lucide-react'
+import { Download, type Icon, IosShare, MoreVertical, PlusSquare } from './ui/icons'
 import { useState } from 'react'
 import { canInstall, isIos, useInstallPrompt } from '../lib/install'
 import { supabase } from '../lib/supabase'
@@ -6,12 +6,12 @@ import { useAccount } from '../store/accountStore'
 import { Button } from './ui/Button'
 import { Dialog } from './ui/Dialog'
 
-const IOS_STEPS: [LucideIcon, string][] = [
-  [Share, 'Pulsa «Compartir» en el navegador.'],
-  [SquarePlus, 'Elige «Añadir a pantalla de inicio».'],
+const IOS_STEPS: [Icon, string][] = [
+  [IosShare, 'Pulsa «Compartir» en el navegador.'],
+  [PlusSquare, 'Elige «Añadir a pantalla de inicio».'],
 ]
-const MENU_STEPS: [LucideIcon, string][] = [
-  [EllipsisVertical, 'Abre el menú del navegador, arriba a la derecha.'],
+const MENU_STEPS: [Icon, string][] = [
+  [MoreVertical, 'Abre el menú del navegador, arriba a la derecha.'],
   [Download, 'Elige «Instalar Inkset» o «Añadir a pantalla de inicio». Puede estar dentro de «Guardar y compartir» o de «Aplicaciones».'],
 ]
 
@@ -19,7 +19,7 @@ const MENU_STEPS: [LucideIcon, string][] = [
  * Instala la app con el aviso del navegador o, si no lo ofrece, explica cómo hacerlo a mano.
  * Safari no lo ofrece nunca, y Brave no siempre.
  */
-export function InstallButton() {
+export function InstallButton({ compact = false }: { compact?: boolean }) {
   const { event, installed } = useInstallPrompt()
   const userId = useAccount((s) => s.userId)
   const [open, setOpen] = useState(false)
@@ -35,8 +35,8 @@ export function InstallButton() {
 
   return (
     <>
-      <Button onClick={() => void install()}>
-        <Download /> Instalar
+      <Button className={compact ? 'max-sm:px-3.5!' : ''} onClick={() => void install()}>
+        <Download /> <span className={compact ? 'max-sm:sr-only' : ''}>Instalar</span>
       </Button>
       {open && (
         <Dialog title="Instalar Inkset" onClose={() => setOpen(false)}>

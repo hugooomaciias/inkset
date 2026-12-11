@@ -1,4 +1,4 @@
-import { ArrowLeft, LoaderCircle, Mail } from 'lucide-react'
+import { ArrowLeft, Mail, Spinner } from '../components/ui/icons'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Button } from '../components/ui/Button'
@@ -109,7 +109,7 @@ export function LoginPage() {
         )}
 
         <Button type="submit" variant="primary" className="w-full" disabled={busy || (sent && code.length < 6)}>
-          {busy ? <LoaderCircle className="animate-spin" /> : !sent && <Mail />}
+          {busy ? <Spinner className="animate-spin" /> : !sent && <Mail />}
           {sent ? 'Acceder' : 'Enviarme el código'}
         </Button>
 

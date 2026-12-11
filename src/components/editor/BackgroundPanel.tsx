@@ -1,4 +1,4 @@
-import { ImagePlus } from 'lucide-react'
+import { ImageAdd } from '../ui/icons'
 import { GRADIENTS } from '../../data/palettes'
 import { degrees, percent } from '../../lib/units'
 import { useEditor } from '../../store/editorStore'
@@ -68,7 +68,7 @@ export function BackgroundPanel({ design, onPickImage }: { design: Design; onPic
       {bg.type === 'image' && (
         <>
           <Button className="w-full" onClick={onPickImage}>
-            <ImagePlus /> Cambiar imagen
+            <ImageAdd /> Cambiar imagen
           </Button>
           <Slider
             label="Zoom"

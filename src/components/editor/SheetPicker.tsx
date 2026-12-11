@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from '../ui/icons'
 import { useEffect, useState } from 'react'
 import { useObjectUrl } from '../../hooks/useObjectUrl'
 import { fitsA4, layoutA4 } from '../../lib/export/a4Layout'

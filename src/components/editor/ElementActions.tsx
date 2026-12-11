@@ -1,16 +1,4 @@
-import {
-  ArrowDown,
-  ArrowDownToLine,
-  ArrowUp,
-  ArrowUpToLine,
-  Copy,
-  FlipHorizontal2,
-  FlipVertical2,
-  Lock,
-  LockOpen,
-  Scissors,
-  Trash2,
-} from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, FlipX, FlipY, Lock, Scissors, ToBack, ToFront, Trash, Unlock } from '../ui/icons'
 import { useEditor } from '../../store/editorStore'
 import type { Design, DesignElement, ImageElement } from '../../types/design'
 import { ToolButton } from './ToolButton'
@@ -30,32 +18,32 @@ export function ElementActions({ el, design, onCutOut }: Props) {
   return (
     <>
       <ToolButton icon={Copy} label="Duplicar" onClick={() => duplicateElement(el.id)} />
-      <ToolButton icon={Trash2} label="Borrar" disabled={el.locked} onClick={() => removeElement(el.id)} />
+      <ToolButton icon={Trash} label="Borrar" disabled={el.locked} onClick={() => removeElement(el.id)} />
       {el.type === 'image' && (
         <ToolButton icon={Scissors} label="Sin fondo" disabled={el.locked} onClick={() => onCutOut(el)} />
       )}
       <ToolButton
-        icon={el.locked ? LockOpen : Lock}
+        icon={el.locked ? Unlock : Lock}
         label={el.locked ? 'Desbloquear' : 'Bloquear'}
         onClick={() => updateElement(el.id, { locked: !el.locked })}
       />
       <ToolButton
-        icon={FlipVertical2}
+        icon={FlipX}
         label="Voltear"
         disabled={el.locked}
         onClick={() => updateElement(el.id, { flipX: !el.flipX })}
       />
       <ToolButton
-        icon={FlipHorizontal2}
+        icon={FlipY}
         label="Invertir"
         disabled={el.locked}
         onClick={() => updateElement(el.id, { flipY: !el.flipY })}
       />
       <ToolButton icon={ArrowUp} label="Subir" disabled={isTop} onClick={() => moveLayer(el.id, 'up')} />
       <ToolButton icon={ArrowDown} label="Bajar" disabled={isBottom} onClick={() => moveLayer(el.id, 'down')} />
-      <ToolButton icon={ArrowUpToLine} label="Al frente" disabled={isTop} onClick={() => moveLayer(el.id, 'top')} />
+      <ToolButton icon={ToFront} label="Al frente" disabled={isTop} onClick={() => moveLayer(el.id, 'top')} />
       <ToolButton
-        icon={ArrowDownToLine}
+        icon={ToBack}
         label="Al fondo"
         disabled={isBottom}
         onClick={() => moveLayer(el.id, 'bottom')}

@@ -1,17 +1,4 @@
-import {
-  ArrowLeft,
-  Check,
-  Image as ImageIcon,
-  Layers,
-  PaintBucket,
-  Printer,
-  Redo2,
-  Ruler,
-  SlidersHorizontal,
-  Sticker,
-  Type,
-  Undo2,
-} from 'lucide-react'
+import { ArrowLeft, Check, ImageIcon, Layers, PaintBucket, Printer, Redo, Ruler, Sliders, Sticker, Type, Undo } from '../components/ui/icons'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BackgroundPanel } from '../components/editor/BackgroundPanel'
@@ -231,10 +218,10 @@ function Editor() {
           </p>
         </div>
         <IconButton label="Deshacer" disabled={!canUndo} onClick={undo}>
-          <Undo2 />
+          <Undo />
         </IconButton>
         <IconButton label="Rehacer" disabled={!canRedo} onClick={redo}>
-          <Redo2 />
+          <Redo />
         </IconButton>
         <Button variant="primary" className="min-h-11! px-4!" onClick={() => setExporting(true)}>
           <Printer /> <span className="max-sm:sr-only">Exportar</span>
@@ -310,7 +297,7 @@ function Editor() {
             <>
               <ToolButton icon={Check} label="Listo" onClick={() => select(null)} />
               <ToolButton
-                icon={SlidersHorizontal}
+                icon={Sliders}
                 label="Editar"
                 active={panel === 'element'}
                 onClick={() => toggle('element')}

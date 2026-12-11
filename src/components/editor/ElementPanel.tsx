@@ -1,4 +1,4 @@
-import { AlignCenter, AlignLeft, AlignRight, LockOpen } from 'lucide-react'
+import { AlignCenter, AlignLeft, AlignRight, Unlock } from '../ui/icons'
 import { FONTS, fontOption } from '../../data/fonts'
 import { degrees, formatMm, mmToPt, normalizeAngle, percent, ptToMm } from '../../lib/units'
 import { useEditor, type ElementPatch } from '../../store/editorStore'
@@ -17,7 +17,7 @@ export function ElementPanel({ el }: { el: DesignElement }) {
       <div className="space-y-4">
         <p className="text-ink-soft">Este elemento está bloqueado para que no se mueva sin querer.</p>
         <Button className="w-full" onClick={() => update({ locked: false })}>
-          <LockOpen /> Desbloquear
+          <Unlock /> Desbloquear
         </Button>
       </div>
     )

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Close } from './icons'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { IconButton } from './Button'
 
@@ -24,7 +24,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
         <header className="mb-4 flex items-center justify-between">
           <h2 className="text-2xl">{title}</h2>
           <IconButton label="Cerrar" onClick={onClose} className="-mr-2">
-            <X />
+            <Close />
           </IconButton>
         </header>
         {children}

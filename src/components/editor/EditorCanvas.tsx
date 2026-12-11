@@ -1,5 +1,5 @@
 import Konva from 'konva'
-import { Maximize, Minus, Plus } from 'lucide-react'
+import { FitScreen, Minus, Plus } from '../ui/icons'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Group, Layer, Rect, Shape, Stage, Transformer } from 'react-konva'
 import { SAFE_MARGIN_MM } from '../../data/kindleModels'
@@ -169,7 +169,7 @@ export function EditorCanvas({ design, bottomInset, onEdit }: Props) {
           <Plus />
         </IconButton>
         <IconButton label="Ajustar a la pantalla" onClick={fit}>
-          <Maximize />
+          <FitScreen />
         </IconButton>
       </div>
     </div>

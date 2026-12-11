@@ -1,4 +1,4 @@
-import { Download, LoaderCircle, Printer, Share2 } from 'lucide-react'
+import { Download, Printer, Share, Spinner } from '../ui/icons'
 import { useEffect, useState } from 'react'
 import { exportPng } from '../../lib/export/png'
 import { canShare, downloadFile, fileName, shareFile } from '../../lib/export/saveFile'
@@ -94,7 +94,7 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
         )}
         <div className="flex gap-2">
           <Button variant="primary" className="flex-1" disabled={!file} onClick={() => file && downloadFile(file)}>
-            {preparing ? <LoaderCircle className="animate-spin" /> : <Download />}
+            {preparing ? <Spinner className="animate-spin" /> : <Download />}
             {preparing ? 'Preparando…' : 'Descargar'}
           </Button>
           {file && canShare(file) && (
@@ -104,7 +104,7 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
                 shareFile(file).catch(() => setError('No se ha podido compartir. Prueba a descargarlo.'))
               }
             >
-              <Share2 /> Compartir
+              <Share /> Compartir
             </Button>
           )}
         </div>
