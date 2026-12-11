@@ -1,10 +1,19 @@
 import { ImageAdd } from '../ui/icons'
 import { GRADIENTS } from '../../data/palettes'
+import { newPattern, PATTERN_PALETTES } from '../../data/patterns'
 import { degrees, percent } from '../../lib/units'
 import { useEditor } from '../../store/editorStore'
 import type { Background, Design } from '../../types/design'
 import { Button } from '../ui/Button'
-import { ColorPicker, Segmented, Slider } from '../ui/fields'
+import { ColorPicker, Slider } from '../ui/fields'
+import { PatternFields } from './PatternFields'
+
+const TYPES: { value: Background['type']; label: string }[] = [
+  { value: 'color', label: 'Color' },
+  { value: 'gradient', label: 'Degradado' },
+  { value: 'pattern', label: 'Patrón' },
+  { value: 'image', label: 'Imagen' },
+]
 
 export function BackgroundPanel({ design, onPickImage }: { design: Design; onPickImage: () => void }) {
   const set = useEditor((s) => s.setBackground)
@@ -12,23 +21,29 @@ export function BackgroundPanel({ design, onPickImage }: { design: Design; onPic
 
   const changeType = (type: Background['type']) => {
     if (type === bg.type) return
-    if (type === 'color') set({ type, color: bg.type === 'gradient' ? bg.from : '#f3d9d0' })
+    if (type === 'color') {
+      set({ type, color: bg.type === 'gradient' ? bg.from : bg.type === 'pattern' ? bg.back : '#f3d9d0' })
+    }
     if (type === 'gradient') set({ type, from: GRADIENTS[0].from, to: GRADIENTS[0].to, angle: GRADIENTS[0].angle })
+    if (type === 'pattern') set(newPattern('stripes', PATTERN_PALETTES[0]))
     if (type === 'image') onPickImage()
   }
 
   return (
     <div className="space-y-5">
-      <Segmented
-        label="Tipo de fondo"
-        value={bg.type}
-        onChange={changeType}
-        options={[
-          { value: 'color', label: 'Color' },
-          { value: 'gradient', label: 'Degradado' },
-          { value: 'image', label: 'Imagen' },
-        ]}
-      />
+      <div role="group" aria-label="Tipo de fondo" className="grid grid-cols-4 gap-2 lg:grid-cols-2">
+        {TYPES.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={value === bg.type}
+            onClick={() => changeType(value)}
+            className={`press-soft min-h-11 rounded-control px-1 text-xs font-medium sm:text-sm ${value === bg.type ? 'bg-wine/8 shadow-[inset_0_0_0_2px_var(--color-wine)]' : 'bg-ink/5 text-ink-soft hover:bg-ink/8'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {bg.type === 'color' && (
         <ColorPicker label="Color de fondo" value={bg.color} onChange={(color) => set({ ...bg, color }, 'bg-color')} />
       )}
@@ -65,6 +80,7 @@ export function BackgroundPanel({ design, onPickImage }: { design: Design; onPic
           />
         </>
       )}
+      {bg.type === 'pattern' && <PatternFields bg={bg} />}
       {bg.type === 'image' && (
         <>
           <Button className="w-full" onClick={onPickImage}>

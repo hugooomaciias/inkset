@@ -8,9 +8,51 @@ export interface InsertSize {
   radiusMm: number
 }
 
+export type PatternId =
+  | 'stripes'
+  | 'duo-stripes'
+  | 'grid'
+  | 'gingham'
+  | 'checks'
+  | 'tartan'
+  | 'diamonds'
+  | 'triangles'
+  | 'zigzag'
+  | 'waves'
+  | 'scales'
+  | 'dots'
+  | 'hearts'
+  | 'stars'
+  | 'sparkles'
+  | 'flowers'
+  | 'leaves'
+  | 'moons'
+  | 'snow'
+  | 'books'
+  | 'crosses'
+
+export interface PatternBackground {
+  type: 'pattern'
+  pattern: PatternId
+  back: string
+  color1: string
+  color2: string
+  /** Lado del motivo que se repite, en milímetros. */
+  size: number
+  /** Grosor de las líneas o tamaño de las figuras respecto al motivo, de 0 a 1. */
+  weight: number
+  /** Inclinación de todo el patrón, en grados. */
+  angle: number
+  /** Giro de cada figura sobre sí misma, en grados. */
+  turn: number
+  /** Cómo se reparten las figuras. Los patrones de líneas no lo usan. */
+  layout: 'aligned' | 'staggered' | 'scattered'
+}
+
 export type Background =
   | { type: 'color'; color: string }
   | { type: 'gradient'; from: string; to: string; angle: number }
+  | PatternBackground
   /** `zoom` ≥ 1; `focusX` y `focusY` van de 0 a 1 e indican qué parte de la imagen se ve. */
   | { type: 'image'; assetId: string; zoom: number; focusX: number; focusY: number }
 

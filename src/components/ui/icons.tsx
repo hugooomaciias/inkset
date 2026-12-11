@@ -32,6 +32,7 @@ import {
   PlusSignSquareIcon,
   PrinterIcon,
   RefreshIcon,
+  ShuffleIcon,
   RulerIcon,
   ScissorIcon,
   Search01Icon,
@@ -90,6 +91,7 @@ export const PlusSquare = icon(PlusSignSquareIcon)
 export const Printer = icon(PrinterIcon)
 export const Redo = icon(RedoIcon)
 export const Refresh = icon(RefreshIcon)
+export const Shuffle = icon(ShuffleIcon)
 export const Ruler = icon(RulerIcon)
 export const Scissors = icon(ScissorIcon)
 export const Search = icon(Search01Icon)

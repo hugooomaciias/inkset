@@ -122,7 +122,11 @@ export function EditorCanvas({ design, topInset, bottomInset, zoomBar, onEdit }:
                   shadowOffsetY={8}
                 />
                 <Group clipFunc={clip}>
-                  <Rect {...backgroundConfig(background, size, backgroundImage)} onClick={deselect} onTap={deselect} />
+                  <Rect
+                    {...backgroundConfig(background, size, backgroundImage, true)}
+                    onClick={deselect}
+                    onTap={deselect}
+                  />
                   {elements.map((el) => (
                     <ElementNode key={el.id} el={el} gesture={gesture} onEdit={onEdit} />
                   ))}

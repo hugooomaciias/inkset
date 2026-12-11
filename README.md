@@ -80,6 +80,12 @@ usa portadas, logotipos, ilustraciones ni citas de los libros. Para añadir una 
    tanto en los de esa plantilla como en el buscador. Los hechos con `art`, no.
 4. No escribas texto dentro de un dibujo: usa `txt`, para que se pueda editar y salga con su fuente.
 
+## Patrones de fondo
+
+En «Fondo → Patrón». La lista y las combinaciones de colores están en
+[`src/data/patterns.ts`](src/data/patterns.ts): para añadir una figura basta con su trazado SVG en un cuadro de
+1 × 1 y su nombre en `PatternId`. Se dibujan en [`src/lib/pattern.ts`](src/lib/pattern.ts).
+
 ## Quitar el fondo de una foto
 
 Al subir una foto en «Stickers», la app pregunta cómo se quiere:

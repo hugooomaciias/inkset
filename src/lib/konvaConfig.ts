@@ -1,6 +1,7 @@
 import Konva from 'konva'
 import type { Background, ImageElement, InsertSize, TextElement } from '../types/design'
 import { coverCrop, gradientPoints } from './geometry'
+import { paintPattern } from './pattern'
 
 /**
  * Propiedades de Konva compartidas por el lienzo del editor y la exportación,
@@ -21,6 +22,8 @@ export function backgroundConfig(
   bg: Background,
   size: InsertSize,
   image?: HTMLImageElement | HTMLCanvasElement | null,
+  /** Para el lienzo del editor, que se repinta en cada fotograma. */
+  fast = false,
 ): Konva.RectConfig {
   const box = { x: 0, y: 0, width: size.widthMm, height: size.heightMm }
   if (bg.type === 'color') return { ...box, fill: bg.color, fillPriority: 'color' }
@@ -32,6 +35,20 @@ export function backgroundConfig(
       fillLinearGradientStartPoint: start,
       fillLinearGradientEndPoint: end,
       fillLinearGradientColorStops: [0, bg.from, 1, bg.to],
+    }
+  }
+  if (bg.type === 'pattern') {
+    return {
+      ...box,
+      fill: bg.back,
+      fillPriority: 'color',
+      // Se dibuja con trazos, no con una imagen repetida: queda nítido al acercarse y al imprimir.
+      sceneFunc: (ctx) => paintPattern(ctx._context, bg, size, fast),
+      hitFunc: (ctx, shape) => {
+        ctx.beginPath()
+        ctx.rect(0, 0, box.width, box.height)
+        ctx.fillShape(shape)
+      },
     }
   }
   if (!image) return { ...box, fill: '#ffffff', fillPriority: 'color' }

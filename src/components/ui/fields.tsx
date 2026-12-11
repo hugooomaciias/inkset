@@ -61,6 +61,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
     <div role="group" aria-label={label} className="relative flex rounded-control bg-ink/8 p-1">
       <span
         aria-hidden
+        hidden={index < 0}
         className="segment-thumb absolute inset-y-1 left-1 rounded-inner bg-paper shadow-soft transition-[translate] duration-300 ease-spring"
         style={{ width: `calc((100% - 0.5rem) / ${options.length})`, translate: `${index * 100}%` }}
       />
