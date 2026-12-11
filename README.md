@@ -7,7 +7,7 @@ transparente, en la parte trasera de un Kindle. Funciona en el móvil y en el or
 
 - [x] **Fase 1.** Editor con plantillas, guardado en el dispositivo y exportación a PDF y PNG.
 - [x] **Fase 2.** Supabase: cuenta, diseños en la nube y biblioteca de stickers.
-- [ ] **Fase 3.** App instalable, quitar el fondo de las fotos y varios inserts por A4.
+- [x] **Fase 3.** App instalable, quitar el fondo de las fotos y varios inserts por A4.
 
 Sin cuenta, los diseños se guardan solo en el navegador donde se crean: si se borran sus datos, se
 pierden. Con cuenta, se guardan también en Supabase.
@@ -27,7 +27,8 @@ npm run dev
 | `npm run dev:movil` | Igual, pero accesible desde la red local |
 | `npm test` | Pruebas |
 | `npm run build` | Comprueba los tipos y genera `dist/` |
-| `npm run preview` | Sirve `dist/` para revisarlo |
+| `npm run preview` | Sirve `dist/` para revisarlo, con la instalación y el modo sin conexión |
+| `npm run iconos` | Genera los iconos y las pantallas de inicio a partir de `public/favicon.svg` |
 
 ### Probar en el móvil
 
@@ -36,7 +37,35 @@ npm run dev
 3. Abre en el móvil la dirección que aparece como `Network`, por ejemplo `http://192.168.1.20:5173`.
 
 Si no carga, permite Node.js en el cortafuegos de Windows para redes privadas. El botón «Compartir»
-solo aparece con HTTPS, así que en la red local hay que usar «Descargar».
+solo aparece con HTTPS, así que en la red local hay que usar «Descargar». Por el mismo motivo, instalar
+la app y usarla sin conexión solo se puede probar en el móvil con la versión desplegada en Vercel.
+
+## Instalar la app
+
+Abre la dirección de Vercel en el móvil:
+
+- **Android (Chrome):** pulsa «Instalar» en la pantalla principal.
+- **iPhone y iPad (Safari):** «Compartir» → «Añadir a pantalla de inicio».
+
+En iOS la app instalada no comparte los datos con Safari. Para no perder de vista los diseños que ya
+tengas, entra antes en tu cuenta en los dos sitios.
+
+Después de abrirla una vez con conexión, se puede diseñar y exportar sin ella. Cuando hay una versión
+nueva, la app avisa y se actualiza al pulsar «Actualizar».
+
+## Quitar el fondo de una foto
+
+Al añadir una foto en «Stickers», la app ofrece quitarle el fondo. También se puede hacer con una imagen
+ya colocada, con «Sin fondo».
+
+- Se hace en el propio dispositivo: la foto no se envía a ningún servidor.
+- La primera vez se descargan unos 60 MB desde `staticimgly.com`. Después queda guardado y funciona sin
+  conexión.
+- Tarda unos 15 segundos en un ordenador y puede pasar del minuto en un móvil. En móviles con poca
+  memoria puede fallar.
+
+Las cabeceras `Cross-Origin-*` de `vercel.json` permiten usar varios hilos; sin ellas tarda el doble. A
+cambio, el navegador bloquea los recursos de otros dominios que no lo autoricen expresamente.
 
 ## Medidas
 
@@ -50,6 +79,10 @@ y corregirlo en ese archivo, o en cada diseño desde «Tamaño».
 
 Imprime siempre al **100 % («tamaño real»)**, sin «ajustar a la página». Antes de gastar papel bueno,
 haz una prueba en papel normal y mídela con una regla.
+
+Para aprovechar el papel, elige **Exportar → Hoja A4**. Puedes combinar varios diseños y copias; la app los
+reparte en las menos hojas posibles y añade marcas de corte. De casi todos los modelos caben dos por hoja;
+del Scribe, uno.
 
 ## Configurar Supabase
 
@@ -137,7 +170,7 @@ reactivan desde el panel, y mientras tanto los diseños siguen disponibles en ca
 Después, pon la dirección definitiva en Supabase (paso 3 de su configuración). Si cambias una variable,
 vuelve a desplegar para que se aplique.
 
-`vercel.json` ya redirige todas las rutas a `index.html`, necesario para abrir un diseño por su dirección.
+`vercel.json` ya añade las cabeceras necesarias y redirige todas las rutas a `index.html`, necesario para abrir un diseño por su dirección.
 
 ## Estructura
 
@@ -147,7 +180,7 @@ src/
   types/        Formato de un diseño (todo en milímetros)
   store/        Estado del editor, historial de deshacer y cuenta
   lib/          Unidades, geometría, imágenes, base de datos local y sincronización
-    export/     PDF, PNG y miniaturas
+    export/     PDF, hojas A4, PNG y miniaturas
   hooks/        Gestos, autoguardado y atajos de teclado
   components/
     editor/     Lienzo y paneles
@@ -159,3 +192,8 @@ supabase/
 
 El lienzo y la exportación comparten `src/lib/konvaConfig.ts`, para que lo impreso coincida con lo que
 se ve en pantalla.
+
+## Licencias de terceros
+
+El recorte de fotos usa [`@imgly/background-removal`](https://github.com/imgly/background-removal-js), con
+licencia **AGPL-3.0**: quien use la app a través de la red tiene derecho a obtener su código fuente.
