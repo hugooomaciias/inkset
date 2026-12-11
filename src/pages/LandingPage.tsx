@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
 import { ChooseArt, DesignArt, HeroArt, PrintArt } from '../components/LandingArt'
+import { Signature } from '../components/Signature'
 import { SourceLink } from '../components/SourceLink'
 import { Button, buttonClass } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
@@ -36,7 +37,10 @@ export function LandingPage() {
       <main>
         <section className="grid items-center gap-8 py-10 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:py-16">
           <div>
-            <h1 className="text-display">Dale tu estilo a la trasera de tu Kindle</h1>
+            <h1 className="text-display">
+              Dale tu <Signature text="estilo" className="-ml-[0.08em] text-wine [--signature-ink:22]" /> a la trasera
+              de tu Kindle
+            </h1>
             <p className="mt-5 max-w-[34rem] text-lead text-ink-soft">
               Diseña láminas a medida para tu carcasa transparente e imprímelas en casa.
             </p>

@@ -2,6 +2,7 @@ import { CloudOff, Plus, Trash } from '../components/ui/icons'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
+import { Greeting } from '../components/Greeting'
 import { SourceLink } from '../components/SourceLink'
 import { ModelChooser } from '../components/ModelChooser'
 import { Button, IconButton } from '../components/ui/Button'
@@ -87,8 +88,8 @@ export function HomePage() {
         {designs?.length === 0 && kindle && searched && (
           <section className="mx-auto flex max-w-md flex-col items-center py-10 text-center lg:py-16">
             <KindleOutline kindle={kindle} />
-            {name && <p className="mt-8 text-lead text-ink-soft">Hola, {name}</p>}
-            <h1 className={`mb-3 text-large ${name ? 'mt-1' : 'mt-8'}`}>Crea tu primera lámina</h1>
+            {name && <Greeting name={name} className="mt-8" />}
+            <h1 className={`mb-3 text-large ${name ? 'mt-2' : 'mt-8'}`}>Crea tu primera lámina</h1>
             <p className="mb-8 text-lead text-ink-soft">Saldrá con las medidas del {kindleLabel(name, kindle)}.</p>
             <Button variant="primary" className="min-h-14 px-8!" onClick={() => void create(kindle)}>
               <Plus /> Nuevo diseño
@@ -107,7 +108,7 @@ export function HomePage() {
 
         {designs && designs.length > 0 && (
           <section>
-            {name && <p className="mb-1 truncate text-lead text-ink-soft">Hola, {name}</p>}
+            {name && <Greeting name={name} className="mb-2" />}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-large">Mis diseños</h1>
               <Button

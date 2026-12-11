@@ -14,7 +14,7 @@
 
   --font-sans: 'Onest Variable', system-ui, sans-serif;
 
-  /* Siete tamaños. Cuanto mayor es el texto, más juntas van las letras y las líneas. */
+  /* Ocho tamaños. Cuanto mayor es el texto, más juntas van las letras y las líneas. */
   --text-*: initial;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.35;
@@ -28,6 +28,9 @@
   --text-title: 1.375rem;
   --text-title--line-height: 1.25;
   --text-title--letter-spacing: -0.015em;
+  --text-greeting: 1.5rem;
+  --text-greeting--line-height: 1.4;
+  --text-greeting--letter-spacing: -0.01em;
   --text-large: clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem);
   --text-large--line-height: 1.12;
   --text-large--letter-spacing: -0.025em;
@@ -303,6 +306,34 @@
     }
   }
 
+  /* Letra de firma: se apoya en la línea del texto y no la hace más alta, aunque sus rasgos sobresalgan. */
+  .signature {
+    display: inline-block;
+    margin-inline: 0.04em 0.16em;
+    font-size: 1.3em;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 0;
+    white-space: nowrap;
+  }
+  .signature svg {
+    display: inline;
+    overflow: visible;
+    vertical-align: baseline;
+    fill: currentColor;
+    /* Un poco más de tinta: la fuente es muy fina para tamaños pequeños. */
+    stroke: currentColor;
+    stroke-width: var(--signature-ink, 10);
+  }
+  .signature mask path {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    animation: write linear both;
+  }
+
   /* Avisos que bajan desde el borde superior. */
   .drop-in {
     transition:
@@ -312,6 +343,21 @@
       opacity: 0;
       translate: 0 -1rem;
     }
+  }
+}
+
+/* Invisible hasta que le toca: si no, el extremo redondo dejaría un punto al inicio de cada trazo. */
+@keyframes write {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  0.1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AppHeader } from '../components/AppHeader'
+import { Greeting } from '../components/Greeting'
 import { ModelChooser } from '../components/ModelChooser'
 import { NameForm } from '../components/NameForm'
 import type { Profile } from '../lib/profile'
@@ -50,7 +51,7 @@ export function WelcomePage() {
           </section>
         ) : (
           <section>
-            <p className="mb-2 font-medium text-wine">Hola, {name}</p>
+            <Greeting name={name} className="mb-2" />
             <h1 className="mb-3 text-large">¿Qué Kindle tienes?</h1>
             <p className="mb-8 max-w-[38rem] text-lead text-ink-soft">
               Todas tus láminas saldrán con sus medidas. Si algún día cambias de Kindle, podrás decirlo en tu cuenta.
