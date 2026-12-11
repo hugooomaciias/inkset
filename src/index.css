@@ -347,6 +347,10 @@
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
+    /* Con ratón no se puede deslizar: hace falta la barra. */
+    @media (pointer: fine) {
+      scrollbar-width: thin;
+    }
     scroll-padding-inline: 1.25rem;
     @media (width >= 40rem) {
       scroll-padding-inline: 2rem;

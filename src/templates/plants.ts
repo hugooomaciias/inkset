@@ -1,4 +1,4 @@
-import { around, art, box, circle, curve, line, move, oval, polygon, random, round, shape, times } from './kit'
+import { around, box, circle, curve, line, move, oval, piece, polygon, random, round, shape, times } from './kit'
 
 type Point = [x: number, y: number]
 
@@ -16,7 +16,9 @@ export const sprig = (
   { pairs = 6, size = 17, wide = 7, vein }: { pairs?: number; size?: number; wide?: number; vein?: string } = {},
 ) => {
   const at = (t: number): Point => [19 + Math.sin(t * 2.6) * 4, 98 - t * 80]
-  return art(
+  return piece(
+    'Ramita',
+    'hojas planta campo',
     40,
     100,
     line(curve(Array.from({ length: 9 }, (_, i) => at(i / 8))), stem, 1.1),
@@ -32,7 +34,9 @@ export const sprig = (
 
 /** Eucalipto: hojas redondas. 40 × 100. */
 export const eucalyptus = (a: string, b: string, stem: string) =>
-  art(
+  piece(
+    'Eucalipto',
+    'hojas planta ramita',
     40,
     100,
     line('M20 99Q25 50 19 8', stem, 1),
@@ -50,7 +54,9 @@ export const eucalyptus = (a: string, b: string, stem: string) =>
 
 /** Ramita de bayas. 40 × 70. */
 export const berries = (color: string, stem: string, shine = '#fff') =>
-  art(
+  piece(
+    'Bayas',
+    'frutos planta ramita campo',
     40,
     70,
     line('M20 69Q22 40 20 12M21 50Q10 44 8 34M21.5 42Q32 36 33 25M20.5 28Q12 24 11 15M20.5 24Q27 19 28 12', stem, 1.1),
@@ -68,7 +74,9 @@ export const berries = (color: string, stem: string, shine = '#fff') =>
 
 /** Margarita. 40 × 40. */
 export const daisy = (petal: string, center: string) =>
-  art(
+  piece(
+    'Margarita',
+    'flor campo',
     40,
     40,
     move(
@@ -82,7 +90,9 @@ export const daisy = (petal: string, center: string) =>
 
 /** Flor de cerezo. 40 × 40. */
 export const blossom = (petal: string, heartColor: string, stamen: string) =>
-  art(
+  piece(
+    'Flor de cerezo',
+    'sakura japon flor',
     40,
     40,
     move(
@@ -96,7 +106,9 @@ export const blossom = (petal: string, heartColor: string, stamen: string) =>
 
 /** Tulipán con tallo. 40 × 110. */
 export const tulip = (petal: string, dark: string, light: string, green: string, deep: string) =>
-  art(
+  piece(
+    'Tulipán',
+    'flor jardin',
     40,
     110,
     line('M20 110Q22 70 20 34', green, 2.2),
@@ -109,7 +121,9 @@ export const tulip = (petal: string, dark: string, light: string, green: string,
 
 /** Lavanda. 24 × 110. */
 export const lavender = (a: string, b: string, green: string) =>
-  art(
+  piece(
+    'Lavanda',
+    'flor campo morado',
     24,
     110,
     line('M12 110Q13 70 12 30', green, 1.2),
@@ -130,7 +144,9 @@ export const lavender = (a: string, b: string, green: string) =>
 
 /** Amapola con tallo. 40 × 100. */
 export const poppy = (petal: string, dark: string, green: string) =>
-  art(
+  piece(
+    'Amapola',
+    'flor campo',
     40,
     100,
     line('M20 100Q15 66 20 22', green, 1.4),
@@ -146,7 +162,9 @@ export const poppy = (petal: string, dark: string, green: string) =>
 
 /** Girasol. 60 × 60. */
 export const sunflower = (petal: string, dark: string, center: string) =>
-  art(
+  piece(
+    'Girasol',
+    'flor campo amarillo sol',
     60,
     60,
     move(
@@ -164,7 +182,9 @@ export const sunflower = (petal: string, dark: string, center: string) =>
 
 /** Rosa vista de frente. 40 × 40. */
 export const rose = (a: string, b: string, c: string) =>
-  art(
+  piece(
+    'Rosa',
+    'flor amor san valentin',
     40,
     40,
     move(
@@ -183,7 +203,9 @@ export const rose = (a: string, b: string, c: string) =>
 
 /** Peonía. 50 × 50. */
 export const peony = (a: string, b: string, c: string, center: string) =>
-  art(
+  piece(
+    'Peonía',
+    'flor jardin',
     50,
     50,
     move(
@@ -198,7 +220,9 @@ export const peony = (a: string, b: string, c: string, center: string) =>
 
 /** Hibisco. 50 × 50. */
 export const hibiscus = (petal: string, dark: string, pistil: string) =>
-  art(
+  piece(
+    'Hibisco',
+    'flor tropical playa',
     50,
     50,
     move(
@@ -232,7 +256,9 @@ export const monstera = (fill: string, vein: string) => {
   ]
   const both = (x: number, y: number, rot: number, rx: number, ry: number) =>
     oval(x, y, rx, ry, '#000', rot) + oval(70 - x, y, rx, ry, '#000', -rot)
-  return art(
+  return piece(
+    'Monstera',
+    'hoja tropical planta selva',
     70,
     80,
     `<mask id="monstera"><rect width="70" height="80" fill="#fff"/>${cuts.map(([x, y, r]) => both(x, y, r, 2.6, 12)).join('')}${holes.map(([x, y, r]) => both(x, y, r, 1.4, 3.4)).join('')}</mask>`,
@@ -247,7 +273,9 @@ export const monstera = (fill: string, vein: string) => {
 
 /** Hoja de palmera. 60 × 110. */
 export const palm = (a: string, b: string) =>
-  art(
+  piece(
+    'Hoja de palmera',
+    'tropical planta selva playa',
     60,
     110,
     times(15, (i) => {
@@ -280,7 +308,9 @@ const MAPLE: Point[] = [
 
 /** Hoja de arce. 100 × 110. */
 export const maple = (fill: string, vein: string) =>
-  art(
+  piece(
+    'Hoja de arce',
+    'hojas otoño bosque',
     100,
     110,
     move(
@@ -301,7 +331,9 @@ export const oak = (fill: string, vein: string) => {
     return [Math.sin(Math.PI * Math.min(1, t * 0.92 + 0.06)) * 17 * wave + 0.6, 84 - t * 78]
   })
   const outline = [...side.map(([x, y]): Point => [25 + x, y]), ...side.map(([x, y]): Point => [25 - x, y]).reverse()]
-  return art(
+  return piece(
+    'Hoja de roble',
+    'hojas otoño bosque',
     50,
     100,
     shape(curve(outline, true), fill),
@@ -312,7 +344,9 @@ export const oak = (fill: string, vein: string) => {
 
 /** Ginkgo. 70 × 80. */
 export const ginkgo = (fill: string, vein: string) =>
-  art(
+  piece(
+    'Hoja de ginkgo',
+    'hojas otoño',
     70,
     80,
     shape('M35 52C24 46 8 42 3 28C6 12 18 6 31 5Q34 14 35 18Q36 14 39 5C52 6 64 12 67 28C62 42 46 46 35 52Z', fill),
@@ -329,7 +363,9 @@ export const ginkgo = (fill: string, vein: string) =>
 
 /** Seta baja. 50 × 60. */
 export const mushroom = (cap: string, dots: string, stem: string, gill: string) =>
-  art(
+  piece(
+    'Seta',
+    'bosque hongo',
     50,
     60,
     shape('M18 57Q21 44 19 28H31Q29 44 33 57Q25 61 18 57Z', stem),
@@ -349,7 +385,9 @@ export const mushroom = (cap: string, dots: string, stem: string, gill: string) 
 
 /** Seta alta y estrecha. 40 × 70. */
 export const tallMushroom = (cap: string, dots: string, stem: string, gill: string) =>
-  art(
+  piece(
+    'Seta alta',
+    'bosque hongo',
     40,
     70,
     shape('M17 70Q20 46 17 26H24Q23 46 26 70Z', stem),
@@ -367,7 +405,9 @@ export const tallMushroom = (cap: string, dots: string, stem: string, gill: stri
 
 /** Bellota. 36 × 50. */
 export const acorn = (nut: string, cap: string, light: string) =>
-  art(
+  piece(
+    'Bellota',
+    'bosque otoño',
     36,
     50,
     line('M18 10Q18 4 22 2', cap, 2.6),
@@ -379,7 +419,9 @@ export const acorn = (nut: string, cap: string, light: string) =>
 
 /** Calabaza. 80 × 66. */
 export const pumpkin = (a: string, b: string, c: string, stem: string) =>
-  art(
+  piece(
+    'Calabaza',
+    'halloween cosecha',
     80,
     66,
     shape('M37 14Q36 6 30 3L36 0Q44 4 44 14Z', stem),
@@ -392,7 +434,9 @@ export const pumpkin = (a: string, b: string, c: string, stem: string) =>
 
 /** Árbol redondo. 50 × 80. */
 export const tree = (crown: string, shade: string, trunk: string) =>
-  art(
+  piece(
+    'Árbol',
+    'bosque',
     50,
     80,
     shape('M22 80L23.5 46H26.5L28 80Z', trunk),
@@ -403,7 +447,9 @@ export const tree = (crown: string, shade: string, trunk: string) =>
 
 /** Abeto. 60 × 100. Con nieve si se pasa su color. */
 export const fir = (a: string, b: string, trunk: string, snow?: string) =>
-  art(
+  piece(
+    'Abeto',
+    'navidad bosque arbol',
     60,
     100,
     box(26.5, 86, 7, 14, trunk),
@@ -447,7 +493,9 @@ export const holly = (green: string, dark: string, berry: string) => {
   const one =
     shape('M0 0Q7 -2 8 -8Q13 -6 17 -11Q21 -7 27 -10Q28 -4 35 0Q28 4 27 10Q21 7 17 11Q13 6 8 8Q7 2 0 0Z', green) +
     line('M2 0H30', dark, 0.8)
-  return art(
+  return piece(
+    'Acebo',
+    'navidad planta',
     60,
     46,
     move(one, { x: 31, y: 24, rot: -28, s: 0.86 }),
@@ -464,7 +512,9 @@ export const holly = (green: string, dark: string, berry: string) => {
 
 /** Limón con hoja. 50 × 44. */
 export const lemon = (skin: string, shade: string, green: string) =>
-  art(
+  piece(
+    'Limón',
+    'fruta comida',
     50,
     44,
     move(leaf(20, 10, green, '#ffffff55'), { x: 13, y: 14, rot: 62 }),
@@ -479,7 +529,9 @@ export const lemon = (skin: string, shade: string, green: string) =>
 
 /** Rodaja de cítrico. 40 × 40. */
 export const slice = (rind: string, pith: string, flesh: string) =>
-  art(
+  piece(
+    'Rodaja de limón',
+    'fruta comida',
     40,
     40,
     circle(20, 20, 19, rind),
@@ -490,7 +542,9 @@ export const slice = (rind: string, pith: string, flesh: string) =>
 /** Corona, hueca por dentro. `pieces` son trozos de SVG dibujados desde el origen hacia arriba. 120 × 120. */
 export function wreath(radius: number, pieces: string[], count: number, seed: number) {
   const rand = random(seed)
-  return art(
+  return piece(
+    'Corona de hojas',
+    'planta puerta',
     120,
     120,
     times(count, (i) =>

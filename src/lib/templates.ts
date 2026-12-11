@@ -10,10 +10,10 @@ import { kindleSize, type KindleChoice } from './profile'
 import { mmToPx } from './units'
 
 /** Página con la que se dibujaron las plantillas. En otros Kindle crece por donde haga falta. */
-const BASE = { w: 126, h: 175 }
+export const BASE_PAGE: Page = { W: 126, H: 175, X: 63, Y: 87.5 }
 
 /** Un poco más de lo que se imprime, por si se amplía el dibujo en el editor. */
-const SPARE = 1.5
+export const SPARE = 1.5
 
 interface Drawing {
   art: Art
@@ -27,7 +27,7 @@ export interface BuiltTemplate {
 }
 
 export function pageFor(size: InsertSize): Page & { scale: number } {
-  const scale = Math.min(size.widthMm / BASE.w, size.heightMm / BASE.h)
+  const scale = Math.min(size.widthMm / BASE_PAGE.W, size.heightMm / BASE_PAGE.H)
   const W = size.widthMm / scale
   const H = size.heightMm / scale
   return { scale, W, H, X: W / 2, Y: H / 2 }
@@ -70,6 +70,7 @@ export function buildTemplate(template: Template, kindle: KindleChoice): BuiltTe
   })
 
   design.name = template.name
+  design.templateId = template.id
   design.elements = layers.map((l): DesignElement =>
     'art' in l
       ? image(l)
@@ -97,13 +98,16 @@ export function buildTemplate(template: Template, kindle: KindleChoice): BuiltTe
   return { design, drawings }
 }
 
+/** El dibujo como documento SVG completo. */
+export const svgOf = ({ w, h, body }: Art, width: number, height: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${body}</svg>`
+
 /** Dibuja el SVG en un canvas. No se usa directamente como imagen porque no todos los navegadores lo repiten bien. */
-async function rasterize({ w, h, body }: Art, widthPx: number): Promise<HTMLCanvasElement> {
+export async function rasterize(a: Art, widthPx: number): Promise<HTMLCanvasElement> {
   const width = Math.max(1, Math.round(widthPx))
-  const height = Math.max(1, Math.round((widthPx * h) / w))
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${body}</svg>`
+  const height = Math.max(1, Math.round((widthPx * a.h) / a.w))
   const source = new Image()
-  source.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+  source.src = URL.createObjectURL(new Blob([svgOf(a, width, height)], { type: 'image/svg+xml' }))
   try {
     await new Promise((resolve, reject) => {
       source.onload = resolve

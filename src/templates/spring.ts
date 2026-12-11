@@ -1,21 +1,22 @@
 import {
+  FONT,
   art,
   box,
   circle,
   collection,
-  FONT,
+  fade,
   hills,
   img,
   line,
   move,
   oval,
+  piece,
   put,
   random,
   scatter,
   shape,
   times,
   txt,
-  fade,
 } from './kit'
 import {
   berries,
@@ -85,7 +86,9 @@ const branch = () => {
   )
 }
 
-const umbrella = art(
+const umbrella = piece(
+  'Paraguas',
+  'lluvia',
   100,
   110,
   line('M50 14V92a8 8 0 0 1-16 0', '#7a5240', 3),
@@ -98,7 +101,9 @@ const umbrella = art(
   line('M50 12V6', '#7a5240', 3),
 )
 
-const wateringCan = art(
+const wateringCan = piece(
+  'Regadera',
+  'jardin flores',
   100,
   76,
   line('M66 24C96 18 100 56 68 60', '#4f8a8b', 5),

@@ -45,7 +45,7 @@ type Panel = 'background' | 'stickers' | 'layers' | 'size' | 'element'
 
 const PANEL_TITLES: Record<Panel, string> = {
   background: 'Fondo',
-  stickers: 'Mis stickers',
+  stickers: 'Stickers',
   layers: 'Capas',
   size: 'Tamaño',
   element: 'Editar',

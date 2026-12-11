@@ -53,6 +53,8 @@ export interface Design {
   id: string
   name: string
   modelId: string
+  /** La plantilla de la que salió, para ofrecer sus stickers. */
+  templateId?: string
   size: InsertSize
   background: Background
   /** De abajo a arriba: el último elemento es el que queda encima. */

@@ -76,7 +76,9 @@ usa portadas, logotipos, ilustraciones ni citas de los libros. Para añadir una 
    devuelve el fondo y las capas.
 2. Usa las piezas de `kit.ts`, `plants.ts`, `things.ts`, `creatures.ts` y `stickers.ts`. `stick` les pone el
    borde blanco de pegatina.
-3. No escribas texto dentro de un dibujo: usa `txt`, para que se pueda editar y salga con su fuente.
+3. Los dibujos hechos con `piece` llevan un nombre y unas palabras clave: salen en el panel «Stickers» del editor,
+   tanto en los de esa plantilla como en el buscador. Los hechos con `art`, no.
+4. No escribas texto dentro de un dibujo: usa `txt`, para que se pueda editar y salga con su fuente.
 
 ## Quitar el fondo de una foto
 

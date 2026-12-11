@@ -1,4 +1,5 @@
 import {
+  FONT,
   around,
   art,
   box,
@@ -6,7 +7,6 @@ import {
   collection,
   crescent,
   fade,
-  FONT,
   glow,
   hills,
   img,
@@ -14,6 +14,7 @@ import {
   move,
   oval,
   peaks,
+  piece,
   put,
   random,
   round,
@@ -197,7 +198,9 @@ export const fantasyTemplates = collection('fantasia', [
           )
         }),
       )
-      const eye = art(
+      const eye = piece(
+        'Ojo de dragón',
+        'magia criatura',
         110,
         70,
         shape('M2 38Q28 4 60 6Q92 8 108 30Q88 62 54 64Q22 64 2 38Z', '#0d2b25'),
@@ -309,8 +312,8 @@ export const fantasyTemplates = collection('fantasia', [
       },
       layers: [
         img(sunFace(GOLD, '#6d4a1a'), X, Y - 22, 60),
-        img(art(30, 30, crescent(15, 15, 12, PALE)), X - 42, Y - 8, 17, { rot: 180 }),
-        img(art(30, 30, crescent(15, 15, 12, PALE)), X + 42, Y - 8, 17),
+        img(piece('Luna', 'noche cielo magia', 30, 30, crescent(15, 15, 12, PALE)), X - 42, Y - 8, 17, { rot: 180 }),
+        img(piece('Luna', 'noche cielo magia', 30, 30, crescent(15, 15, 12, PALE)), X + 42, Y - 8, 17),
         img(openBook('#8c2f55', PALE, '#8a6a3a'), X, Y + 29, 82),
         txt('XXII', X, 18, 10, FONT.baskerville, GOLD, { bold: true }),
         txt('La Lectora', X, H - 20, 14, FONT.baskerville, GOLD, { bold: true }),

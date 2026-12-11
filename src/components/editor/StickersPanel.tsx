@@ -1,5 +1,5 @@
 import { Close, Plus } from '../ui/icons'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useObjectUrl } from '../../hooks/useObjectUrl'
 import { createImageElement } from '../../lib/designFactory'
 import { ACCEPTED_IMAGES, hasTransparency, prepareImage } from '../../lib/images'
@@ -10,6 +10,9 @@ import type { Design } from '../../types/design'
 import { Button } from '../ui/Button'
 import { Presence } from '../ui/Presence'
 import { CutoutDialog } from './CutoutDialog'
+
+/** Los dibujos de las plantillas pesan bastante: solo se cargan al abrir este panel. */
+const CatalogStickers = lazy(() => import('./CatalogStickers'))
 
 interface Props {
   design: Design
@@ -71,52 +74,57 @@ export function StickersPanel({ design, onError }: Props) {
   const empty = stickers?.length === 0
   const deleting = removing && !empty
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Button className="flex-1 px-3! whitespace-nowrap" onClick={() => input.current!.click()}>
-          <Plus /> Añadir
-        </Button>
-        {!empty && (
-          <Button
-            variant={deleting ? 'primary' : 'secondary'}
-            className="flex-1 px-3!"
-            onClick={() => setRemoving(!deleting)}
-          >
-            {deleting ? 'Listo' : 'Borrar'}
+    <div className="space-y-6">
+      <Suspense fallback={<div className="h-30" />}>
+        <CatalogStickers design={design} onError={onError} />
+      </Suspense>
+      <section className="space-y-4">
+        <h3 className="mb-3">Mis stickers</h3>
+        <div className="flex flex-wrap gap-2">
+          <Button className="flex-1 px-3! whitespace-nowrap" onClick={() => input.current!.click()}>
+            <Plus /> Añadir
           </Button>
-        )}
-      </div>
-      {empty && (
-        <p className="text-ink-soft">
-          Guarda aquí los stickers que uses a menudo. Si subes una foto, puedes quitarle el fondo.
-        </p>
-      )}
-      <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-3">
-        {stickers?.map((s) => (
-          <li key={s.id}>
-            <button
-              type="button"
-              aria-label={deleting ? 'Borrar sticker' : 'Añadir sticker al diseño'}
-              onClick={() => void (deleting ? remove(s) : use(s))}
-              className="relative grid aspect-square w-full place-items-center press-soft rounded-control bg-white p-1.5 shadow-card"
+          {!empty && (
+            <Button
+              variant={deleting ? 'primary' : 'secondary'}
+              className="flex-1 px-3!"
+              onClick={() => setRemoving(!deleting)}
             >
-              <StickerImage blob={s.blob} />
-              {deleting && (
-                <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-wine text-paper">
-                  <Close className="size-4" />
-                </span>
-              )}
-            </button>
-          </li>
-        ))}
-      </ul>
+              {deleting ? 'Listo' : 'Borrar'}
+            </Button>
+          )}
+        </div>
+        {empty && (
+          <p className="text-ink-soft">
+            Guarda aquí los stickers que uses a menudo. Si subes una foto, puedes quitarle el fondo.
+          </p>
+        )}
+        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-3">
+          {stickers?.map((s) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                aria-label={deleting ? 'Borrar sticker' : 'Añadir sticker al diseño'}
+                onClick={() => void (deleting ? remove(s) : use(s))}
+                className="relative grid aspect-square w-full place-items-center press-soft rounded-control bg-white p-1.5 shadow-card"
+              >
+                <StickerImage blob={s.blob} />
+                {deleting && (
+                  <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-wine text-paper">
+                    <Close className="size-4" />
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
       <input
         ref={input}
         type="file"
         multiple
         accept={ACCEPTED_IMAGES}
         className="hidden"
-
         onChange={(e) => {
           const files = [...(e.target.files ?? [])]
           e.target.value = ''

@@ -1,5 +1,5 @@
 /** Objetos y personajes de novela, pensados para usarse como pegatinas. Todos son dibujos propios. */
-import { around, art, box, circle, crescent, heart, img, line, move, oval, round, shape, star, times } from './kit'
+import { around, box, circle, crescent, heart, img, line, move, oval, piece, round, shape, star, times } from './kit'
 import type { Art, ImageLayer } from './kit'
 import { leaf } from './plants'
 
@@ -8,6 +8,8 @@ export function sticker(a: Art, width: number): Art {
   const mm = a.w / width
   const pad = round(3 * mm)
   return {
+    ...a,
+    plain: a,
     w: a.w + pad * 2,
     h: a.h + pad * 2,
     body:
@@ -30,6 +32,9 @@ export const stick = (a: Art, x: number, y: number, width: number, rot = 0, flip
 // Personas --------------------------------------------------------------------------
 
 interface Person {
+  name: string
+  /** Con qué se encuentra en el buscador, además del nombre. */
+  tags: string
   skin: string
   hair: string
   /** Brillo del pelo. */
@@ -42,7 +47,7 @@ interface Person {
 }
 
 /** Retrato de medio cuerpo, con los ojos cerrados. 70 × 84. */
-export function person({ skin, hair, shine, style, outfit, color, accent, glasses }: Person) {
+export function person({ name, tags, skin, hair, shine, style, outfit, color, accent, glasses }: Person) {
   const long = style === 'long' || style === 'bob' || style === 'bun'
   const behind = {
     bun: circle(35, 8, 8, hair) + line('M31 6Q35 3 39 6', shine, 1),
@@ -91,7 +96,9 @@ export function person({ skin, hair, shine, style, outfit, color, accent, glasse
       shape('M3 84C3 64 16 58 35 58S67 64 67 84Z', color) +
       times(9, (i) => circle(12 + i * 5.8, 63 + Math.abs(i - 4) * 1.5, 4.8, accent)),
   }[outfit]
-  return art(
+  return piece(
+    name,
+    `persona personaje novela amor romance ${tags}`,
     70,
     84,
     behind,
@@ -125,7 +132,9 @@ export function person({ skin, hair, shine, style, outfit, color, accent, glasse
 
 /** Café para llevar con una calabaza en la funda. 50 × 74. */
 export const pumpkinLatte = () =>
-  art(
+  piece(
+    'Café de calabaza',
+    'bebida latte vaso',
     50,
     74,
     shape('M8 18H42L38 70Q37 73 34 73H16Q13 73 12 70Z', '#fbf3e4'),
@@ -139,7 +148,9 @@ export const pumpkinLatte = () =>
 
 /** Crema solar. 34 × 74. */
 export const sunscreen = () =>
-  art(
+  piece(
+    'Crema solar',
+    'protector playa bote',
     34,
     74,
     shape('M3 4H31L28 58H6Z', '#f7c552'),
@@ -152,7 +163,9 @@ export const sunscreen = () =>
 
 /** Microscopio. 60 × 76. */
 export const microscope = (a = '#2f5d73', b = '#1f3f52', gold = '#e0a83e') =>
-  art(
+  piece(
+    'Microscopio',
+    'ciencia laboratorio biologia',
     60,
     76,
     line('M34 22C54 26 56 52 38 64', a, 6),
@@ -169,7 +182,9 @@ export const microscope = (a = '#2f5d73', b = '#1f3f52', gold = '#e0a83e') =>
 
 /** Átomo con un corazón en el centro. 70 × 70. */
 export const atom = (color: string, core: string) =>
-  art(
+  piece(
+    'Átomo',
+    'ciencia fisica molecula',
     70,
     70,
     [0, 60, 120].map((r) => oval(35, 35, 31, 11.5, 'none', r, `stroke="${color}" stroke-width="2.2"`)).join(''),
@@ -179,7 +194,9 @@ export const atom = (color: string, core: string) =>
 
 /** Cerebro. 70 × 58. */
 export const brain = (a = '#f2a0ac', b = '#d4687c') =>
-  art(
+  piece(
+    'Cerebro',
+    'ciencia neurociencia mente',
     70,
     58,
     shape('M42 46Q50 48 50 56H42Q42 50 36 48Z', b),
@@ -196,7 +213,9 @@ export const brain = (a = '#f2a0ac', b = '#d4687c') =>
 
 /** Casco de astronauta. 64 × 64. */
 export const astronaut = (visor = '#4b3f7a') =>
-  art(
+  piece(
+    'Casco de astronauta',
+    'espacio nasa ciencia',
     64,
     64,
     shape('M14 50H50L54 62H10Z', '#d7dbe6'),
@@ -210,7 +229,9 @@ export const astronaut = (visor = '#4b3f7a') =>
 
 /** Matraz pequeño que brilla, como el radio. 44 × 64. */
 export const radium = () =>
-  art(
+  piece(
+    'Matraz de radio',
+    'ciencia marie curie quimica laboratorio',
     44,
     64,
     circle(22, 43, 18, '#bff4a8', 'opacity=".5"'),
@@ -223,7 +244,9 @@ export const radium = () =>
 
 /** Gato negro que se asoma, sentado de frente. 56 × 70. */
 export const catFront = (fur: string, eye: string, collar: string) =>
-  art(
+  piece(
+    'Gato',
+    'animal mascota',
     56,
     70,
     line('M42 62C56 62 54 46 48 42', fur, 5),
@@ -247,7 +270,9 @@ export const catFront = (fur: string, eye: string, collar: string) =>
 
 /** Erizo. 64 × 44. */
 export const hedgehog = () =>
-  art(
+  piece(
+    'Erizo',
+    'animal mascota',
     64,
     44,
     times(11, (i) =>
@@ -268,7 +293,9 @@ export const hedgehog = () =>
 
 /** Cuña de queso. 60 × 44. */
 export const cheese = () =>
-  art(
+  piece(
+    'Queso',
+    'comida',
     60,
     44,
     shape('M3 22L42 4Q57 8 57 22Z', '#fbdc7c'),
@@ -282,7 +309,9 @@ export const cheese = () =>
 
 /** Pizarra con ecuaciones. 80 × 56. */
 export const chalkboard = () =>
-  art(
+  piece(
+    'Pizarra',
+    'ciencia fisica clase universidad formulas',
     80,
     56,
     box(1, 1, 78, 52, '#b07a48', 2.5),
@@ -296,7 +325,9 @@ export const chalkboard = () =>
 
 /** Móvil con un mensaje. 36 × 66. */
 export const phone = (screen: string, bubble: string) =>
-  art(
+  piece(
+    'Móvil',
+    'telefono mensaje chat',
     36,
     66,
     box(1, 1, 34, 64, '#2c2730', 6),
@@ -312,7 +343,9 @@ export const phone = (screen: string, bubble: string) =>
 
 /** Patín de hielo. 66 × 70. */
 export const skate = (boot: string, dark: string, lace: string) =>
-  art(
+  piece(
+    'Patín',
+    'hockey hielo deporte',
     66,
     70,
     shape('M12 4H34V26Q36 34 48 36Q60 38 60 48V52H10Z', boot),
@@ -332,7 +365,9 @@ export const hockeySticks = (shaft: string, tape: string) => {
       rot: flip ? 34 : -34,
       flip,
     })
-  return art(
+  return piece(
+    'Palos de hockey',
+    'hielo deporte stick disco',
     80,
     76,
     one(false),
@@ -343,7 +378,9 @@ export const hockeySticks = (shaft: string, tape: string) => {
 
 /** Camiseta de hockey. 76 × 72. */
 export const jersey = (a: string, b: string, c: string) =>
-  art(
+  piece(
+    'Camiseta de hockey',
+    'deporte equipo ropa',
     76,
     72,
     shape('M26 4L4 16L2 50L16 52L18 34V69H58V34L60 52L74 50L72 16L50 4Q38 12 26 4Z', a),
@@ -356,7 +393,9 @@ export const jersey = (a: string, b: string, c: string) =>
 
 /** Banderín. 80 × 44. */
 export const pennant = (a: string, b: string) =>
-  art(
+  piece(
+    'Banderín',
+    'hockey deporte equipo universidad',
     80,
     44,
     box(1, 1, 4, 42, '#b98a5a', 2),
@@ -368,7 +407,9 @@ export const pennant = (a: string, b: string) =>
 
 /** Guitarra. 50 × 110. */
 export const guitar = (body: string, dark: string) =>
-  art(
+  piece(
+    'Guitarra',
+    'musica instrumento cancion',
     50,
     110,
     box(22, 12, 6, 50, '#6b4632', 1),
@@ -387,7 +428,9 @@ export const guitar = (body: string, dark: string) =>
 
 /** Micrófono. 40 × 84. */
 export const microphone = (color: string) =>
-  art(
+  piece(
+    'Micrófono',
+    'musica cantar cancion',
     40,
     84,
     move(
@@ -402,7 +445,9 @@ export const microphone = (color: string) =>
 
 /** Notas musicales. 50 × 44. */
 export const notes = (color: string) =>
-  art(
+  piece(
+    'Notas musicales',
+    'musica cancion',
     50,
     44,
     line('M14 34V8L40 4V30', color, 2.6),
@@ -413,7 +458,9 @@ export const notes = (color: string) =>
 
 /** Vaso de fiesta. 44 × 56. */
 export const redCup = () =>
-  art(
+  piece(
+    'Vaso rojo',
+    'fiesta bebida universidad',
     44,
     56,
     shape('M4 8H40L35 54H9Z', '#d63a3f'),
@@ -425,7 +472,9 @@ export const redCup = () =>
 
 /** Porción de pizza. 54 × 62. */
 export const pizza = () =>
-  art(
+  piece(
+    'Pizza',
+    'comida fiesta',
     54,
     62,
     shape('M4 12Q27 0 50 12L27 60Z', '#f6c65b'),
@@ -439,7 +488,9 @@ export const pizza = () =>
 
 /** Zapato de tacón. 70 × 56. */
 export const heel = (color: string, dark: string) =>
-  art(
+  piece(
+    'Tacón',
+    'zapato moda glamour',
     70,
     56,
     shape('M6 8Q14 6 18 14Q26 32 44 38Q60 40 67 48Q68 53 62 53H44Q30 50 20 36L15 30L13 53H9.500Z', color),
@@ -450,7 +501,9 @@ export const heel = (color: string, dark: string) =>
 
 /** Copa con aceituna. 50 × 76. */
 export const martini = (drink: string) =>
-  art(
+  piece(
+    'Martini',
+    'copa coctel bebida fiesta',
     50,
     76,
     shape('M8 14H42L25 36Z', drink, 'opacity=".9"'),
@@ -462,7 +515,9 @@ export const martini = (drink: string) =>
 
 /** Copa de vino. 40 × 76. */
 export const wine = (drink: string) =>
-  art(
+  piece(
+    'Copa de vino',
+    'bebida fiesta',
     40,
     76,
     shape('M6 6H34Q38 34 20 38Q2 34 6 6Z', '#ffffff', 'opacity=".35"'),
@@ -473,7 +528,9 @@ export const wine = (drink: string) =>
 
 /** Anillo de compromiso. 46 × 60. */
 export const ring = (gold: string) =>
-  art(
+  piece(
+    'Anillo',
+    'boda compromiso joya diamante amor',
     46,
     60,
     circle(23, 39, 16.5, 'none', `stroke="${gold}" stroke-width="5"`),
@@ -486,7 +543,9 @@ export const ring = (gold: string) =>
 
 /** Pintalabios. 28 × 66. */
 export const lipstick = (color: string, metal = '#d5ab55') =>
-  art(
+  piece(
+    'Pintalabios',
+    'maquillaje beso moda glamour',
     28,
     66,
     shape('M8 28V12Q10 3 20 3V28Z', color),
@@ -499,7 +558,9 @@ export const lipstick = (color: string, metal = '#d5ab55') =>
 
 /** Naipe de corazones. 46 × 64. */
 export const card = (color = '#b3202e') =>
-  art(
+  piece(
+    'As de corazones',
+    'carta poker naipe amor juego',
     46,
     64,
     box(1, 1, 44, 62, '#fdf8ef', 5),
@@ -518,7 +579,9 @@ export const card = (color = '#b3202e') =>
 export const dice = (color: string) => {
   const die = (dots: number[][]) =>
     box(-13, -13, 26, 26, color, 5) + dots.map(([x, y]) => circle(x, y, 2.3, '#fff')).join('')
-  return art(
+  return piece(
+    'Dados',
+    'juego casino apuesta',
     64,
     44,
     move(
@@ -544,7 +607,9 @@ export const dice = (color: string) => {
 
 /** Frasco de perfume. 44 × 58. */
 export const perfume = (liquid: string, metal: string) =>
-  art(
+  piece(
+    'Perfume',
+    'moda glamour frasco',
     44,
     58,
     box(16, 2, 12, 10, metal, 2),
@@ -572,7 +637,9 @@ export const domes = () => {
     ) +
     line(`M${x} ${y - h}v-7M${x - 2} ${y - h - 4.5}h4`, '#d8a83f', 1.2) +
     box(x - w * 0.06, y + 8, w * 0.12, 8, '#5b3b4b', w * 0.06)
-  return art(
+  return piece(
+    'San Basilio',
+    'moscu rusia catedral ciudad',
     84,
     100,
     dome(42, 42, 26, '#b3303f', '#f0c14e', 28),
@@ -588,7 +655,9 @@ export const domes = () => {
 
 /** Matrioska. 46 × 74. */
 export const matryoshka = (a: string, b: string, flower: string) =>
-  art(
+  piece(
+    'Matrioska',
+    'muñeca rusia moscu',
     46,
     74,
     shape('M23 2C35 2 38 14 35 24C45 34 47 64 37 72H9C-1 64 1 34 11 24C8 14 11 2 23 2Z', a),
@@ -606,7 +675,9 @@ export const matryoshka = (a: string, b: string, flower: string) =>
 
 /** Calavera con una rosa. 60 × 64. */
 export const skull = (bone: string, shade: string, flower: string, dark: string) =>
-  art(
+  piece(
+    'Calavera',
+    'muerte halloween gotico rosa',
     60,
     64,
     shape('M30 4C50 4 56 18 54 32Q53 40 45 43V54Q45 58 41 58H19Q15 58 15 54V43Q7 40 6 32C4 18 10 4 30 4Z', bone),
@@ -623,7 +694,9 @@ export const skull = (bone: string, shade: string, flower: string, dark: string)
 
 /** Candado en forma de corazón con cadena. 64 × 70. */
 export const heartLock = (a: string, b: string, metal: string) =>
-  art(
+  piece(
+    'Candado de corazón',
+    'amor llave secreto',
     64,
     70,
     line('M20 30V17a12 12 0 0 1 24 0V30', metal, 5.5),
@@ -635,7 +708,9 @@ export const heartLock = (a: string, b: string, metal: string) =>
 
 /** Serpiente enroscada en una rosa. 60 × 110. */
 export const snakeRose = (snake: string, belly: string, petal: string, dark: string, green: string) =>
-  art(
+  piece(
+    'Serpiente y rosa',
+    'flor animal veneno gotico',
     60,
     110,
     line('M30 108Q28 70 30 32', green, 2.2),
@@ -667,7 +742,9 @@ export const snakeRose = (snake: string, belly: string, petal: string, dark: str
 
 /** Cuervo. 70 × 56. */
 export const raven = (a: string, b: string, eye: string) =>
-  art(
+  piece(
+    'Cuervo',
+    'animal pajaro gotico',
     70,
     56,
     shape('M4 48L26 34L30 42Z', b),
@@ -681,7 +758,9 @@ export const raven = (a: string, b: string, eye: string) =>
 
 /** Antifaz de baile. 80 × 46. */
 export const mask = (a: string, gold: string, jewel: string) =>
-  art(
+  piece(
+    'Antifaz',
+    'mascara baile fiesta carnaval',
     80,
     46,
     shape(
@@ -703,7 +782,9 @@ export const moth = (a: string, b: string, gold: string) => {
     circle(17, -10, 3, gold) +
     circle(17, -10, 1.4, a) +
     circle(12, 11, 2.2, gold)
-  return art(
+  return piece(
+    'Polilla',
+    'insecto animal mariposa noche',
     70,
     52,
     move(wing, { x: 35, y: 28 }) + move(wing, { x: 35, y: 28, flip: true }),
@@ -715,7 +796,9 @@ export const moth = (a: string, b: string, gold: string) => {
 
 /** Labios. 60 × 34. */
 export const lips = (a: string, b: string) =>
-  art(
+  piece(
+    'Labios',
+    'beso amor boca',
     60,
     34,
     shape('M2 14Q18 0 30 8Q42 0 58 14Q44 33 30 33Q16 33 2 14Z', a),
@@ -725,7 +808,9 @@ export const lips = (a: string, b: string) =>
 
 /** Corona. 70 × 48. */
 export const crown = (gold: string, dark: string, gem: string) =>
-  art(
+  piece(
+    'Corona',
+    'reina rey princesa magia joya',
     70,
     48,
     shape('M6 40L2 12L20 26L35 4L50 26L68 12L64 40Z', gold),
@@ -743,7 +828,9 @@ export const crown = (gold: string, dark: string, gem: string) =>
 
 /** Foto instantánea con una puesta de sol. 50 × 58. */
 export const polaroid = () =>
-  art(
+  piece(
+    'Foto instantánea',
+    'polaroid recuerdo camara',
     50,
     58,
     box(1, 1, 48, 56, '#fffdf7', 1.5),
@@ -756,7 +843,9 @@ export const polaroid = () =>
 
 /** Marcapáginas con borla. 24 × 84. */
 export const bookmark = (a: string, b: string) =>
-  art(
+  piece(
+    'Marcapáginas',
+    'libro lectura leer',
     24,
     84,
     box(4, 22, 16, 60, a, 2),
@@ -769,7 +858,9 @@ export const bookmark = (a: string, b: string) =>
 
 /** Palomitas. 48 × 64. */
 export const popcorn = () =>
-  art(
+  piece(
+    'Palomitas',
+    'cine comida pelicula',
     48,
     64,
     [
@@ -792,7 +883,9 @@ export const popcorn = () =>
 
 /** Espada. 34 × 130. */
 export const sword = (blade: string, shade: string, gold: string, gem: string) =>
-  art(
+  piece(
+    'Espada',
+    'arma caballero',
     34,
     130,
     shape('M17 1L22 10V92H12V10Z', blade),
@@ -807,7 +900,9 @@ export const sword = (blade: string, shade: string, gold: string, gem: string) =
 
 /** Bola de cristal. 60 × 70. */
 export const crystalBall = (a: string, b: string, gold: string) =>
-  art(
+  piece(
+    'Bola de cristal',
+    'magia bruja futuro tarot',
     60,
     70,
     shape('M14 58H46L50 68H10Z', gold),

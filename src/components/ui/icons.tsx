@@ -34,6 +34,7 @@ import {
   RefreshIcon,
   RulerIcon,
   ScissorIcon,
+  Search01Icon,
   Share03Icon,
   Share08Icon,
   SlidersHorizontalIcon,
@@ -91,6 +92,7 @@ export const Redo = icon(RedoIcon)
 export const Refresh = icon(RefreshIcon)
 export const Ruler = icon(RulerIcon)
 export const Scissors = icon(ScissorIcon)
+export const Search = icon(Search01Icon)
 export const Share = icon(Share08Icon)
 export const Sliders = icon(SlidersHorizontalIcon)
 export const Spinner = icon(Loading03Icon)

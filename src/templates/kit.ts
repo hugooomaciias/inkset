@@ -9,9 +9,21 @@ export interface Art {
   w: number
   h: number
   body: string
+  /** Solo los dibujos que se ofrecen como sticker: cómo se llama y con qué más palabras se busca. */
+  name?: string
+  tags?: string
+  /** En una pegatina, el dibujo sin el borde. */
+  plain?: Art
 }
 
 export const art = (w: number, h: number, ...parts: string[]): Art => ({ w, h, body: parts.join('') })
+
+/** Un dibujo que también se puede usar suelto, como sticker. */
+export const piece = (name: string, tags: string, w: number, h: number, ...parts: string[]): Art => ({
+  ...art(w, h, ...parts),
+  name,
+  tags,
+})
 
 // Formas --------------------------------------------------------------------------
 
@@ -43,9 +55,23 @@ interface Move {
 export const move = (body: string, { x = 0, y = 0, rot = 0, s = 1, flip = false, op = 1 }: Move) =>
   `<g transform="translate(${round(x)} ${round(y)})${rot ? ` rotate(${round(rot)})` : ''} scale(${flip ? -round(s) : round(s)} ${round(s)})"${op < 1 ? ` opacity="${op}"` : ''}>${body}</g>`
 
+let placed: Set<Art> | null = null
+
+/** Dibuja una plantilla y apunta qué dibujos se han pintado dentro de otros, como los de los estampados. */
+export function watchPlaced<T>(draw: () => T): { result: T; placed: Set<Art> } {
+  const found = (placed = new Set<Art>())
+  try {
+    return { result: draw(), placed: found }
+  } finally {
+    placed = null
+  }
+}
+
 /** Pinta un dibujo dentro de otro, centrado en un punto. */
-export const put = (a: Art, x: number, y: number, width: number, rot = 0, flip = false) =>
-  move(move(a.body, { x: -a.w / 2, y: -a.h / 2 }), { x, y, rot, s: width / a.w, flip })
+export const put = (a: Art, x: number, y: number, width: number, rot = 0, flip = false) => {
+  placed?.add(a)
+  return move(move(a.body, { x: -a.w / 2, y: -a.h / 2 }), { x, y, rot, s: width / a.w, flip })
+}
 
 export const times = (n: number, draw: (i: number) => string) => Array.from({ length: n }, (_, i) => draw(i)).join('')
 

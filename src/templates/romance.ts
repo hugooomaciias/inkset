@@ -1,16 +1,17 @@
 import {
+  FONT,
   art,
   box,
   circle,
   collection,
   crescent,
   fade,
-  FONT,
   heart,
   heartLine,
   hills,
   img,
   line,
+  piece,
   put,
   random,
   scatter,
@@ -30,7 +31,9 @@ const CREAM = '#fff6ec'
 
 /** Casilla de la tabla periódica, sin el símbolo. */
 const tile = (color: string, dark: string) =>
-  art(
+  piece(
+    'Elemento químico',
+    'ciencia quimica tabla periodica',
     60,
     68,
     box(1.5, 1.5, 57, 65, dark, 5),
@@ -73,7 +76,13 @@ export const romanceTemplates = collection('romance', [
           img(tube('#f6a84e', '#6d2036'), X - 42, H - 42, 12, { rot: -6 }),
           img(tube('#8d5bb0', '#6d2036'), X + 42, H - 42, 12, { rot: 6 }),
           ...bubbles.map(([dx, up, w, r], i) =>
-            img(art(20, 20, heart(10, 10, 18, i % 3 ? '#e2596c' : '#fff6ec')), X + dx, H - up - 8, w, { rot: r }),
+            img(
+              piece('Corazón', 'amor san valentin', 20, 20, heart(10, 10, 18, i % 3 ? '#e2596c' : '#fff6ec')),
+              X + dx,
+              H - up - 8,
+              w,
+              { rot: r },
+            ),
           ),
           txt('Pura\nquímica', X, 34, 23, FONT.abril, WINE, { lh: 0.98 }),
         ],
@@ -146,8 +155,10 @@ export const romanceTemplates = collection('romance', [
               bold: true,
             }),
           ]),
-          img(art(30, 30, heart(15, 15, 26, RED)), W - 20, H - 22, 18, { rot: 14 }),
-          img(art(30, 30, heartLine(15, 15, 26, RED, 2)), W - 38, H - 17, 11, { rot: -12 }),
+          img(piece('Corazón', 'amor san valentin', 30, 30, heart(15, 15, 26, RED)), W - 20, H - 22, 18, { rot: 14 }),
+          img(piece('Corazón', 'amor san valentin', 30, 30, heartLine(15, 15, 26, RED, 2)), W - 38, H - 17, 11, {
+            rot: -12,
+          }),
         ],
       }
     },
@@ -334,7 +345,9 @@ export const romanceTemplates = collection('romance', [
       },
       layers: [
         img(
-          art(
+          piece(
+            'Lámpara',
+            'luz noche casa',
             60,
             90,
             shape('M16 6H44L56 44H4Z', '#ffe3b3'),

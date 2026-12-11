@@ -1,4 +1,5 @@
 import {
+  FONT,
   art,
   box,
   circle,
@@ -6,12 +7,12 @@ import {
   crescent,
   curve,
   fade,
-  FONT,
   glow,
   heart,
   img,
   line,
   move,
+  piece,
   put,
   random,
   scatter,
@@ -36,7 +37,9 @@ const silver = dagger('#dfe1e8', '#b0b4c2', GOLD, BLOOD)
 
 /** Rosa con tallo y espinas. 50 × 110. */
 const stemRose = (a: string, b: string, c: string, green: string) =>
-  art(
+  piece(
+    'Rosa con tallo',
+    'flor amor espinas san valentin',
     50,
     110,
     line('M25 108Q21 70 25 26', green, 2),
@@ -188,7 +191,9 @@ export const darkTemplates = collection('dark', [
         img(redRose, X + 34, Y + 12, 27, { rot: 20 }),
         img(dagger('#4a4656', '#33303e', '#3b2c30', BLOOD), X, Y + 2, 30),
         img(
-          art(
+          piece(
+            'Corazón',
+            'amor san valentin',
             80,
             80,
             heart(41, 41, 74, DARK),
@@ -240,7 +245,7 @@ export const darkTemplates = collection('dark', [
         layers: [
           txt('ADVERTENCIAS', X, 24, 13, FONT.special, '#161218', { width: W - 18 }),
           ...list.flatMap((t, i) => [
-            img(art(20, 20, heart(10, 10, 17, BLOOD)), 20, Y - 33 + i * 15.5, 6.5),
+            img(piece('Corazón', 'amor san valentin', 20, 20, heart(10, 10, 17, BLOOD)), 20, Y - 33 + i * 15.5, 6.5),
             txt(t, 27 + (W - 38) / 2, Y - 32.6 + i * 15.5, 6.5, FONT.special, BONE, { align: 'left', width: W - 38 }),
           ]),
           txt('Continúa bajo tu responsabilidad', X, H - 24, 8.6, FONT.caveat, '#e0707c', {

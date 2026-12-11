@@ -1,15 +1,16 @@
 import {
+  FONT,
   art,
   box,
   circle,
   collection,
   fade,
-  FONT,
   glow,
   hills,
   img,
   line,
   move,
+  piece,
   put,
   random,
   scatter,
@@ -38,7 +39,9 @@ const waves = (W: number, H: number, y: number, colors: string[], step = 12) =>
     })
     .join('')
 
-const boat = art(
+const boat = piece(
+  'Velero',
+  'barco mar playa',
   50,
   56,
   shape('M6 42H46L38 53H13Z', '#b8463f'),
@@ -47,7 +50,9 @@ const boat = art(
   shape('M23 12Q8 26 8 38H23Z', '#f3dcc0'),
 )
 
-const parasol = art(
+const parasol = piece(
+  'Sombrilla',
+  'playa',
   90,
   90,
   times(8, (i) => {
@@ -61,7 +66,9 @@ const parasol = art(
   circle(45, 45, 3, '#b8463f'),
 )
 
-const flipflop = art(
+const flipflop = piece(
+  'Chancla',
+  'playa zapato',
   26,
   56,
   shape('M13 2C24 2 25 14 22 28C20 40 24 54 13 54S6 40 4 28C1 14 2 2 13 2Z', '#3f9aa3'),
@@ -163,7 +170,9 @@ export const summerTemplates = collection('verano', [
     ({ W, H, X, Y }) => {
       const rand = random(2)
       const towelW = 58
-      const towel = art(
+      const towel = piece(
+        'Toalla',
+        'playa',
         towelW,
         108,
         box(0, 0, towelW, 108, '#fffaf0', 2),

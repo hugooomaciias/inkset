@@ -1,17 +1,17 @@
 import {
-  art,
+  FONT,
   box,
   circle,
   collection,
   crescent,
   fade,
-  FONT,
   heart,
   hills,
   img,
   line,
   move,
   peaks,
+  piece,
   put,
   random,
   scatter,
@@ -40,7 +40,9 @@ const snowfall = (W: number, H: number, n: number, seed: number) => {
 }
 
 const mitten = (color: string, cuff: string) =>
-  art(
+  piece(
+    'Manopla',
+    'guante frio ropa',
     50,
     60,
     shape('M12 44V20Q12 4 26 4T40 20V24Q50 18 49 28Q47 38 38 44Z', color),
@@ -51,7 +53,9 @@ const mitten = (color: string, cuff: string) =>
 
 const gingerbread = (kind: number) =>
   kind === 0
-    ? art(
+    ? piece(
+        'Galleta de jengibre',
+        'navidad comida dulce',
         50,
         60,
         circle(25, 13, 11, '#b8733d'),
@@ -65,14 +69,18 @@ const gingerbread = (kind: number) =>
         circle(25, 27, 1.8, '#d63a3f') + circle(25, 34, 1.8, '#3f7a5a'),
       )
     : kind === 1
-      ? art(
+      ? piece(
+          'Galleta de jengibre',
+          'navidad comida dulce',
           50,
           50,
           heart(25, 25, 46, '#b8733d'),
 
           move(line('M-12 -6Q-6 -11 0 -4Q6 -11 12 -6M-8 4Q0 12 8 4', '#fff', 1.5), { x: 25, y: 23 }),
         )
-      : art(
+      : piece(
+          'Galleta de jengibre',
+          'navidad comida dulce',
           50,
           50,
           star(25, 26, 24, '#b8733d', 5, 0.55),
@@ -307,7 +315,9 @@ export const winterTemplates = collection('invierno', [
         '#8c2f39',
       ]
       const tall = 9
-      const pile = art(
+      const pile = piece(
+        'Árbol de libros',
+        'navidad lectura leer',
         100,
         colors.length * tall + 22,
         star(50, 11, 11, '#f3c14e', 5, 0.45),

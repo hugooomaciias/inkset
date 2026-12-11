@@ -1,8 +1,10 @@
-import { art, box, circle, curve, heart, line, oval, shape, times } from './kit'
+import { box, circle, curve, heart, line, oval, piece, shape, times } from './kit'
 
 /** Gato sentado de espaldas, con la cola hacia la derecha. 60 × 80. */
 export const catBack = (fur: string, stripe: string) =>
-  art(
+  piece(
+    'Gato de espaldas',
+    'animal mascota',
     60,
     80,
     line('M36 73C56 75 60 58 50 48C44 42 52 34 56 40', fur, 5.6),
@@ -15,7 +17,9 @@ export const catBack = (fur: string, stripe: string) =>
 
 /** Gato dormido, hecho un ovillo. 90 × 44. */
 export const catSleep = (fur: string, light: string, dark: string) =>
-  art(
+  piece(
+    'Gato dormido',
+    'animal mascota siesta',
     90,
     44,
     shape('M12 42C0 26 18 8 46 8C74 8 90 24 82 42Z', fur),
@@ -29,7 +33,9 @@ export const catSleep = (fur: string, light: string, dark: string) =>
 
 /** Zorro dormido. 100 × 62. */
 export const fox = (fur: string, dark: string, cream: string) =>
-  art(
+  piece(
+    'Zorro',
+    'animal bosque',
     100,
     62,
     shape(
@@ -59,7 +65,9 @@ export const fox = (fur: string, dark: string, cream: string) =>
 
 /** Pingüino leyendo, con bufanda. 60 × 80. */
 export const penguin = (coat: string, scarf: string, cover: string) =>
-  art(
+  piece(
+    'Pingüino',
+    'animal libro bufanda frio',
     60,
     80,
     oval(21, 77, 8, 3, '#e89a3c'),
@@ -83,7 +91,9 @@ export const penguin = (coat: string, scarf: string, cover: string) =>
 
 /** Pájaro posado, mirando a la derecha. 50 × 40. */
 export const bird = (body: string, wing: string, belly: string) =>
-  art(
+  piece(
+    'Pájaro',
+    'animal',
     50,
     40,
     shape('M3 26L16 22L14 29Z', wing),
@@ -97,7 +107,9 @@ export const bird = (body: string, wing: string, belly: string) =>
 
 /** Dragón volando, en silueta. 120 × 80. */
 export const dragon = (fill: string, wing: string) =>
-  art(
+  piece(
+    'Dragón',
+    'animal magia criatura',
     120,
     80,
     shape('M62 40C66 18 84 6 108 2C102 10 102 16 106 24C98 24 94 28 94 36C86 34 80 38 78 46Z', wing),
@@ -139,7 +151,9 @@ export const dragon = (fill: string, wing: string) =>
 
 /** Cabaña con nieve en el tejado. 80 × 62. */
 export const cabin = (wall: string, dark: string, snow: string, light: string) =>
-  art(
+  piece(
+    'Cabaña',
+    'casa nieve montaña',
     80,
     62,
     box(56, 6, 8, 18, dark),

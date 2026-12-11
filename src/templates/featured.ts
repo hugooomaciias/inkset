@@ -3,15 +3,15 @@
  * portadas, logotipos, ilustraciones ni citas de los libros.
  */
 import {
-  art,
+  FONT,
   box,
   circle,
   collection,
   fade,
-  FONT,
   heart,
   img,
   line,
+  piece,
   put,
   random,
   scatter,
@@ -66,8 +66,18 @@ const coat = (color: string, accent: string) => ({ outfit: 'coat', color, accent
 const team = { outfit: 'jersey', color: '#23355c', accent: '#f1ebdd' } as const
 
 // La hipótesis, la química y la teoría del amor
-const olive = person({ skin: FAIR, hair: '#7a4a32', shine: '#a06a4a', style: 'bun', ...coat('#8fb39a', '#d9525e') })
+const olive = person({
+  name: 'Olive',
+  tags: 'hipotesis ciencia',
+  skin: FAIR,
+  hair: '#7a4a32',
+  shine: '#a06a4a',
+  style: 'bun',
+  ...coat('#8fb39a', '#d9525e'),
+})
 const adam = person({
+  name: 'Adam',
+  tags: 'hipotesis ciencia profesor',
   skin: '#efc6a6',
   hair: '#2b2320',
   shine: '#54443c',
@@ -76,8 +86,18 @@ const adam = person({
   color: '#2f3a4c',
   accent: '#46536b',
 })
-const bee = person({ skin: '#f6d8c2', hair: '#8d5bb0', shine: '#c9a0e6', style: 'bob', ...coat('#3b3350', '#8d5bb0') })
+const bee = person({
+  name: 'Bee',
+  tags: 'quimica ciencia neurociencia',
+  skin: '#f6d8c2',
+  hair: '#8d5bb0',
+  shine: '#c9a0e6',
+  style: 'bob',
+  ...coat('#3b3350', '#8d5bb0'),
+})
 const levi = person({
+  name: 'Levi',
+  tags: 'quimica ciencia nasa ingeniero',
   skin: '#efc6a6',
   hair: '#33261f',
   shine: '#5f4a3e',
@@ -87,6 +107,8 @@ const levi = person({
   accent: '#588a7c',
 })
 const elsie = person({
+  name: 'Elsie',
+  tags: 'teoria ciencia fisica',
   skin: FAIR,
   hair: '#5f3b2a',
   shine: '#8f6248',
@@ -96,6 +118,8 @@ const elsie = person({
   accent: '#e08a92',
 })
 const jack = person({
+  name: 'Jack',
+  tags: 'teoria ciencia fisica',
   skin: '#efc6a6',
   hair: '#b98a52',
   shine: '#dcb67e',
@@ -107,6 +131,8 @@ const jack = person({
 
 // Off Campus
 const hannah = person({
+  name: 'Hannah',
+  tags: 'musica universidad',
   skin: FAIR,
   hair: '#4f3226',
   shine: '#7d5644',
@@ -115,9 +141,27 @@ const hannah = person({
   color: '#b8283a',
   accent: '#d9606c',
 })
-const garrett = person({ skin: '#efc6a6', hair: '#33241e', shine: '#5c453a', style: 'messy', ...team })
-const logan = person({ skin: '#eec3a2', hair: '#241d1c', shine: '#4a3d3a', style: 'short', ...team })
+const garrett = person({
+  name: 'Garrett',
+  tags: 'hockey deporte universidad',
+  skin: '#efc6a6',
+  hair: '#33241e',
+  shine: '#5c453a',
+  style: 'messy',
+  ...team,
+})
+const logan = person({
+  name: 'Logan',
+  tags: 'hockey deporte universidad',
+  skin: '#eec3a2',
+  hair: '#241d1c',
+  shine: '#4a3d3a',
+  style: 'short',
+  ...team,
+})
 const grace = person({
+  name: 'Grace',
+  tags: 'universidad',
   skin: '#f6d8c2',
   hair: '#8a5a3a',
   shine: '#b58660',
@@ -126,8 +170,18 @@ const grace = person({
   color: '#6f9bb5',
   accent: '#93b8cd',
 })
-const dean = person({ skin: '#f3ccae', hair: '#dcb25e', shine: '#f3d794', style: 'messy', ...team })
+const dean = person({
+  name: 'Dean',
+  tags: 'hockey deporte universidad',
+  skin: '#f3ccae',
+  hair: '#dcb25e',
+  shine: '#f3d794',
+  style: 'messy',
+  ...team,
+})
 const allie = person({
+  name: 'Allie',
+  tags: 'universidad',
   skin: '#f8dcc8',
   hair: '#ecc987',
   shine: '#fff0c8',
@@ -136,8 +190,18 @@ const allie = person({
   color: '#8d5bb0',
   accent: '#e9b949',
 })
-const tucker = person({ skin: '#f3ccae', hair: '#8f4a2a', shine: '#b8704a', style: 'short', ...team })
+const tucker = person({
+  name: 'Tucker',
+  tags: 'hockey deporte universidad',
+  skin: '#f3ccae',
+  hair: '#8f4a2a',
+  shine: '#b8704a',
+  style: 'short',
+  ...team,
+})
 const sabrina = person({
+  name: 'Sabrina',
+  tags: 'universidad',
   skin: TAN,
   hair: '#241a1a',
   shine: '#4f3d3d',
@@ -150,6 +214,8 @@ const sabrina = person({
 // El olvido más dulce, La locura más ardiente y La tentación más oscura
 const suit = (accent: string) => ({ outfit: 'suit', color: '#1b1820', accent }) as const
 const elena = person({
+  name: 'Elena',
+  tags: 'mafia dark vestido',
   skin: '#f0c8a6',
   hair: '#2b1d1a',
   shine: '#5c4038',
@@ -158,8 +224,18 @@ const elena = person({
   color: '#f3e3d0',
   accent: '#d9ab4a',
 })
-const nico = person({ skin: TAN, hair: '#1f1917', shine: '#453a36', style: 'short', ...suit('#3b3540') })
+const nico = person({
+  name: 'Nico',
+  tags: 'mafia dark traje',
+  skin: TAN,
+  hair: '#1f1917',
+  shine: '#453a36',
+  style: 'short',
+  ...suit('#3b3540'),
+})
 const gianna = person({
+  name: 'Gianna',
+  tags: 'mafia dark vestido',
   skin: TAN,
   hair: '#33211c',
   shine: '#6b463a',
@@ -168,8 +244,18 @@ const gianna = person({
   color: '#c9283e',
   accent: '#e9b949',
 })
-const christian = person({ skin: '#f3ccae', hair: '#4a362a', shine: '#735644', style: 'short', ...suit('#5f86a0') })
+const christian = person({
+  name: 'Christian',
+  tags: 'mafia dark traje',
+  skin: '#f3ccae',
+  hair: '#4a362a',
+  shine: '#735644',
+  style: 'short',
+  ...suit('#5f86a0'),
+})
 const mila = person({
+  name: 'Mila',
+  tags: 'mafia dark rusia',
   skin: '#f8dcc8',
   hair: '#ecc987',
   shine: '#fff0c8',
@@ -178,7 +264,15 @@ const mila = person({
   color: '#7a2233',
   accent: '#f3ebe2',
 })
-const ronan = person({ skin: '#efc6a6', hair: '#17131a', shine: '#3d343f', style: 'short', ...suit('#8c1f2e') })
+const ronan = person({
+  name: 'Ronan',
+  tags: 'mafia dark rusia traje',
+  skin: '#efc6a6',
+  hair: '#17131a',
+  shine: '#3d343f',
+  style: 'short',
+  ...suit('#8c1f2e'),
+})
 
 const tag = (text: string, x: number, y: number, size: number, color: string, more: Partial<TextLayer> = {}) =>
   txt(text, x, y, size, FONT.caveat, color, { bold: true, width: 60, ...more })
@@ -233,6 +327,13 @@ const redRose = rose('#b5273a', '#8c1a2a', '#540d18')
 const ALI = 'La hipótesis, la química y la teoría del amor'
 const CAMPUS = 'Off Campus'
 const MADE = 'El olvido más dulce, La locura más ardiente y La tentación más oscura'
+
+/** Para encontrar sus stickers buscando por la autora. */
+export const SAGA_AUTHORS: Record<string, string> = {
+  [ALI]: 'Ali Hazelwood',
+  [CAMPUS]: 'Elle Kennedy',
+  [MADE]: 'Danielle Lori Made',
+}
 
 const saga = (
   name: string,
@@ -342,7 +443,9 @@ export const featuredTemplates: Template[] = [
             }),
           ]),
           img(flask('#e2596c', '#f08d99', '#33303e'), W - 22, H - 28, 25, { rot: 8 }),
-          img(art(30, 30, heart(15, 15, 26, '#e2596c')), W - 17, H - 56, 8, { rot: -14 }),
+          img(piece('Corazón', 'amor san valentin', 30, 30, heart(15, 15, 26, '#e2596c')), W - 17, H - 56, 8, {
+            rot: -14,
+          }),
         ],
       }),
     ],

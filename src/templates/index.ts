@@ -11,6 +11,8 @@ import { winterTemplates } from './winter'
 export interface Category {
   id: CategoryId
   name: string
+  /** Otras palabras con las que se busca. */
+  aliases?: string
   templates: Template[]
 }
 
@@ -21,9 +23,9 @@ export const CATEGORIES: Category[] = [
   { id: 'invierno', name: 'Invierno', templates: winterTemplates },
   { id: 'verano', name: 'Verano', templates: summerTemplates },
   { id: 'primavera', name: 'Primavera', templates: springTemplates },
-  { id: 'romance', name: 'Novela romántica', templates: romanceTemplates },
-  { id: 'fantasia', name: 'Novela fantástica', templates: fantasyTemplates },
-  { id: 'dark', name: 'Dark romance', templates: darkTemplates },
+  { id: 'romance', name: 'Novela romántica', aliases: 'romance', templates: romanceTemplates },
+  { id: 'fantasia', name: 'Novela fantástica', aliases: 'fantasía magia', templates: fantasyTemplates },
+  { id: 'dark', name: 'Dark romance', aliases: 'oscuro gótico', templates: darkTemplates },
 ]
 
 /** Separa las plantillas por los libros en los que se inspiran. Sin saga, quedan todas juntas. */

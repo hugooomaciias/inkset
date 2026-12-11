@@ -24,7 +24,7 @@ interface DesignRow {
   id: string
   name: string
   kindle_model: string
-  canvas: Pick<Design, 'size' | 'background' | 'elements'>
+  canvas: Pick<Design, 'size' | 'background' | 'elements' | 'templateId'>
   created_at: string
   updated_at: string
 }
@@ -36,7 +36,7 @@ export function createSupabaseCloud(client: SupabaseClient, userId: string): Clo
   const toRow = (d: Design, thumbnailName: string | null) => ({
     name: d.name,
     kindle_model: d.modelId,
-    canvas: { size: d.size, background: d.background, elements: d.elements },
+    canvas: { size: d.size, background: d.background, elements: d.elements, templateId: d.templateId },
     thumbnail_path: thumbnailName && path(thumbnailName),
     updated_at: iso(d.updatedAt),
   })
