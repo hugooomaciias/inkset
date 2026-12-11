@@ -1,0 +1,21 @@
+node_modules
+dist
+dev-dist
+coverage
+*.local
+*.tsbuildinfo
+*.log
+
+# Variables de entorno: nunca se suben
+.env
+.env.*
+!.env.example
+
+.vercel
+supabase/.branches
+supabase/.temp
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
