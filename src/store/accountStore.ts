@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { createSupabaseCloud } from '../lib/cloud'
 import { measureImage, setAssetFetcher } from '../lib/images'
 import { adoptLocalData, forgetSyncedData } from '../lib/localDb'
+import { readKindle, type KindleChoice } from '../lib/kindleChoice'
 import { AUTH_STORAGE_KEY, supabase } from '../lib/supabase'
 import { downloadAsset, syncAll } from '../lib/sync'
 import { useEditor } from './editorStore'
@@ -14,6 +15,10 @@ interface AccountState {
   ready: boolean
   userId: string | null
   email: string | null
+  /** Modelo con el que se crean los diseños de la cuenta. */
+  kindle: KindleChoice | null
+  /** La cuenta aún no tiene Kindle: hay que preguntarlo antes de empezar. */
+  needsKindle: boolean
   /** Ha elegido usar la app sin cuenta. */
   guest: boolean
   sync: SyncState
@@ -28,6 +33,8 @@ export const useAccount = create<AccountState>(() => ({
   ready: supabase === null,
   userId: null,
   email: null,
+  kindle: null,
+  needsKindle: false,
   guest: sessionStorage.getItem(GUEST_KEY) !== null,
   sync: 'idle',
   dataVersion: 0,
@@ -46,6 +53,14 @@ export function leaveGuest() {
 /** Última cuenta usada, para ver los diseños sin conexión aunque la sesión no se pueda renovar. */
 const LAST_USER_KEY = 'inkset-usuario'
 
+interface LastUser {
+  id: string
+  email: string | null
+  kindle: KindleChoice | null
+}
+
+const rememberUser = (user: LastUser) => localStorage.setItem(LAST_USER_KEY, JSON.stringify(user))
+
 const cloudFor = (userId: string) => createSupabaseCloud(supabase!, userId)
 
 export function initAccount() {
@@ -54,11 +69,16 @@ export function initAccount() {
     if (session) {
       const { id, email = null } = session.user
       const isNew = useAccount.getState().userId !== id
-      localStorage.setItem(LAST_USER_KEY, JSON.stringify({ id, email }))
       setAssetFetcher((assetId) => downloadAsset(cloudFor(id), assetId, measureImage))
-      if (!isNew) return
+      const kindle = readKindle(session.user.user_metadata)
+      if (!isNew) {
+        // Los demás avisos repiten la sesión guardada, que puede ser anterior a un cambio hecho en otro dispositivo.
+        if (event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') setKindle(id, kindle)
+        return
+      }
+      rememberUser({ id, email, kindle })
       // Supabase desaconseja llamarlo de nuevo dentro de este aviso: se deja para después.
-      setTimeout(() => void enter(id, email))
+      setTimeout(() => void enter(id, email, kindle))
       return
     }
     const last = event === 'INITIAL_SESSION' && localStorage.getItem(AUTH_STORAGE_KEY) ? lastUser() : null
@@ -66,7 +86,14 @@ export function initAccount() {
       localStorage.removeItem(LAST_USER_KEY)
       setAssetFetcher(null)
     }
-    useAccount.setState({ ready: true, userId: last?.id ?? null, email: last?.email ?? null, sync: 'idle' })
+    useAccount.setState({
+      ready: true,
+      userId: last?.id ?? null,
+      email: last?.email ?? null,
+      kindle: last?.kindle ?? null,
+      needsKindle: false,
+      sync: 'idle',
+    })
   })
   window.addEventListener('online', () => requestSync())
   document.addEventListener('visibilitychange', () => {
@@ -74,7 +101,7 @@ export function initAccount() {
   })
 }
 
-function lastUser(): { id: string; email: string | null } | null {
+function lastUser(): LastUser | null {
   try {
     return JSON.parse(localStorage.getItem(LAST_USER_KEY) ?? 'null')
   } catch {
@@ -82,12 +109,53 @@ function lastUser(): { id: string; email: string | null } | null {
   }
 }
 
-async function enter(userId: string, email: string | null) {
+function setKindle(userId: string, kindle: KindleChoice | null) {
+  const { userId: current, email } = useAccount.getState()
+  if (current !== userId) return
+  rememberUser({ id: userId, email, kindle })
+  useAccount.setState({ kindle, needsKindle: kindle === null })
+}
+
+const CHECK_KINDLE_MS = 5000
+
+/** El Kindle que tiene ahora la cuenta, o `undefined` si no se ha podido saber. */
+async function fetchKindle(): Promise<KindleChoice | null | undefined> {
+  const timeout = new Promise<undefined>((resolve) => setTimeout(resolve, CHECK_KINDLE_MS))
+  const request = supabase!.auth.getUser().then(
+    ({ data, error }) => (error ? undefined : readKindle(data.user.user_metadata)),
+    () => undefined,
+  )
+  return Promise.race([request, timeout])
+}
+
+async function enter(userId: string, email: string | null, stored: KindleChoice | null) {
   // Antes de mostrar la cuenta, para que los diseños del dispositivo no parezcan haber desaparecido.
   await adoptLocalData(userId).catch(() => undefined)
+  // Solo se pregunta si es seguro que la cuenta no lo tiene: sin conexión, se puede seguir usando la app.
+  const fetched = stored ? undefined : await fetchKindle()
+  const kindle = stored ?? fetched ?? null
+  rememberUser({ id: userId, email, kindle })
   leaveGuest()
-  useAccount.setState((s) => ({ ready: true, userId, email, dataVersion: s.dataVersion + 1 }))
+  useAccount.setState((s) => ({
+    ready: true,
+    userId,
+    email,
+    kindle,
+    needsKindle: fetched === null,
+    dataVersion: s.dataVersion + 1,
+  }))
   requestSync()
+  if (!stored) return
+  // Puede haber cambiado en otro dispositivo.
+  const latest = await fetchKindle()
+  if (latest) setKindle(userId, latest)
+}
+
+/** Guarda el Kindle en la cuenta, así vale para todos sus dispositivos. */
+export async function saveKindle(kindle: KindleChoice) {
+  const { data, error } = await supabase!.auth.updateUser({ data: { kindle } })
+  if (error) throw new Error(authMessage(error))
+  setKindle(data.user.id, readKindle(data.user.user_metadata))
 }
 
 const RETRY_MS = 60_000
@@ -174,7 +242,7 @@ export async function signOut() {
   // Si la sesión ya no existía, Supabase puede no avisar del cierre.
   localStorage.removeItem(LAST_USER_KEY)
   setAssetFetcher(null)
-  useAccount.setState({ userId: null, email: null, sync: 'idle' })
+  useAccount.setState({ userId: null, email: null, kindle: null, needsKindle: false, sync: 'idle' })
 }
 
 function authMessage(error: AuthError): string {
@@ -193,6 +261,8 @@ function authMessage(error: AuthError): string {
     case 'email_address_not_authorized':
       return 'El servidor de correo todavía no puede enviar a esa dirección. Falta configurar el SMTP en Supabase.'
     default:
-      return navigator.onLine ? 'No se ha podido completar. Inténtalo de nuevo en un momento.' : 'No hay conexión a internet.'
+      return navigator.onLine
+        ? 'No se ha podido completar. Inténtalo de nuevo en un momento.'
+        : 'No hay conexión a internet.'
   }
 }
