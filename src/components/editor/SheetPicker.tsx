@@ -22,7 +22,8 @@ export function defaultChoice(design: Design): SheetChoice[] {
 }
 
 interface Props {
-  current: Design
+  /** Solo copias de este diseño. Sin él, se elige entre todos. */
+  current?: Design
   choices: SheetChoice[]
   onChange: (choices: SheetChoice[]) => void
 }
@@ -30,20 +31,19 @@ interface Props {
 /** Elige qué diseños y cuántas copias van en las hojas A4, con una vista previa del reparto. */
 export function SheetPicker({ current, choices, onChange }: Props) {
   const userId = useAccount((s) => s.userId)
-  const [designs, setDesigns] = useState<{ design: Design; thumbnail: Blob | null }[]>([
-    { design: current, thumbnail: null },
-  ])
+  const [designs, setDesigns] = useState<{ design: Design; thumbnail: Blob | null }[]>(
+    current ? [{ design: current, thumbnail: null }] : [],
+  )
 
   useEffect(() => {
     listDesigns(userId).then(
-      (stored) => {
-        const mine = stored.find((s) => s.id === current.id)
-        setDesigns([
-          // El diseño abierto puede tener cambios más recientes que los guardados.
-          { design: current, thumbnail: mine?.thumbnail ?? null },
-          ...stored.filter((s) => s.id !== current.id),
-        ])
-      },
+      (stored) =>
+        setDesigns(
+          current
+            ? // El diseño abierto puede tener cambios más recientes que los guardados.
+              [{ design: current, thumbnail: stored.find((s) => s.id === current.id)?.thumbnail ?? null }]
+            : stored,
+        ),
       () => undefined,
     )
   }, [userId, current])

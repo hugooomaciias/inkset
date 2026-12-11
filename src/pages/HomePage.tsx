@@ -1,7 +1,8 @@
-import { CloudOff, Plus, Trash } from '../components/ui/icons'
+import { CloudOff, Plus, Printer, Trash } from '../components/ui/icons'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
+import { ExportDialog } from '../components/editor/ExportDialog'
 import { Greeting } from '../components/Greeting'
 import { SourceLink } from '../components/SourceLink'
 import { ModelChooser } from '../components/ModelChooser'
@@ -22,6 +23,7 @@ export function HomePage() {
   const [designs, setDesigns] = useState<StoredDesign[] | null>(null)
   const [deleting, setDeleting] = useState<StoredDesign | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [printing, setPrinting] = useState(false)
   /** Ya se ha mirado si la cuenta tiene diseños, aunque no estén en este dispositivo. */
   const [searched, setSearched] = useState(false)
   useEffect(() => {
@@ -100,9 +102,14 @@ export function HomePage() {
             {name && <Greeting name={name} className="mb-2" />}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-large">Mis diseños</h1>
-              <Button variant="primary" className="max-sm:px-4!" onClick={() => create(kindle)}>
-                <Plus /> Nuevo diseño
-              </Button>
+              <div className="flex gap-2">
+                <Button className="max-sm:px-4!" onClick={() => setPrinting(true)}>
+                  <Printer /> Hoja A4
+                </Button>
+                <Button variant="primary" className="max-sm:px-4!" onClick={() => create(kindle)}>
+                  <Plus /> Nuevo diseño
+                </Button>
+              </div>
             </div>
             <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
               {designs.map((d) => (
@@ -131,6 +138,7 @@ export function HomePage() {
       </main>
       <SourceLink />
 
+      <Presence>{printing && <ExportDialog onClose={() => setPrinting(false)} />}</Presence>
       <Presence>
         {deleting && (
           <Dialog title="¿Borrar este diseño?" onClose={() => setDeleting(null)}>

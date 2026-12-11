@@ -14,16 +14,17 @@ type Format = 'pdf' | 'a4' | 'png'
 const PREPARE_DELAY_MS = 250
 
 interface Props {
-  design: Design
+  /** Sin diseño, se eligen varios para imprimirlos juntos en hojas A4. */
+  design?: Design
   onClose: () => void
   /** Solo desde el editor, que es donde se puede cambiar. */
   onResize?: () => void
 }
 
 export function ExportDialog({ design, onClose, onResize }: Props) {
-  const [format, setFormat] = useState<Format>('pdf')
+  const [format, setFormat] = useState<Format>(design ? 'pdf' : 'a4')
   const [cutLine, setCutLine] = useState(true)
-  const [choices, setChoices] = useState<SheetChoice[]>(() => defaultChoice(design))
+  const [choices, setChoices] = useState<SheetChoice[]>(() => (design ? defaultChoice(design) : []))
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -34,14 +35,16 @@ export function ExportDialog({ design, onClose, onResize }: Props) {
     setError(null)
     if (format === 'a4' && choices.length === 0) return
     const prepare = async () => {
+      if (format === 'a4' || !design) {
+        const blob = await (await import('../../lib/export/pdf')).exportSheetsPdf(choices, { cutLine })
+        const name = choices.length === 1 ? `${choices[0].design.name} a4` : 'inkset a4'
+        return new File([blob], fileName(name, 'pdf'), { type: blob.type })
+      }
       if (format === 'png')
         return new File([await exportPng(design)], fileName(design.name, 'png'), { type: 'image/png' })
       const pdf = await import('../../lib/export/pdf')
-      const blob = await (format === 'pdf'
-        ? pdf.exportPdf(design, { cutLine })
-        : pdf.exportSheetsPdf(choices, { cutLine }))
-      const name = format === 'pdf' ? design.name : choices.length === 1 ? `${choices[0].design.name} a4` : 'inkset a4'
-      return new File([blob], fileName(name, 'pdf'), { type: blob.type })
+      const blob = await pdf.exportPdf(design, { cutLine })
+      return new File([blob], fileName(design.name, 'pdf'), { type: blob.type })
     }
     // Espera un momento: al elegir copias se pulsa varias veces seguidas.
     const timer = setTimeout(() => {
@@ -56,21 +59,26 @@ export function ExportDialog({ design, onClose, onResize }: Props) {
     }
   }, [design, format, cutLine, choices])
 
-  const { widthMm, heightMm } = design.size
   const preparing = !file && !error && !(format === 'a4' && choices.length === 0)
   return (
-    <Dialog title="Exportar" onClose={onClose}>
+    <Dialog title={design ? 'Exportar' : 'Imprimir en hojas A4'} onClose={onClose}>
       <div className="space-y-5">
-        <Segmented
-          label="Formato"
-          value={format}
-          onChange={setFormat}
-          options={[
-            { value: 'pdf', label: 'PDF' },
-            { value: 'a4', label: 'Hoja A4' },
-            { value: 'png', label: 'PNG' },
-          ]}
-        />
+        {design ? (
+          <Segmented
+            label="Formato"
+            value={format}
+            onChange={setFormat}
+            options={[
+              { value: 'pdf', label: 'PDF' },
+              { value: 'a4', label: 'Hoja A4' },
+              { value: 'png', label: 'PNG' },
+            ]}
+          />
+        ) : (
+          <p className="text-ink-soft">
+            Elige cuántas copias de cada diseño quieres. Se reparten en las hojas que hagan falta.
+          </p>
+        )}
         {format === 'a4' && <SheetPicker current={design} choices={choices} onChange={setChoices} />}
         {format !== 'png' ? (
           <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4">
@@ -91,9 +99,10 @@ export function ExportDialog({ design, onClose, onResize }: Props) {
           <div>
             <p className="font-semibold">Imprime al 100 % («tamaño real»)</p>
             <p className="text-sm">
-              Desactiva «ajustar a la página» en la impresora. Al medir{' '}
-              {format === 'a4' ? `«${design.name}»` : 'el insert'} con una regla, debe dar {formatMm(widthMm)} ×{' '}
-              {formatMm(heightMm)} mm.
+              Desactiva «ajustar a la página» en la impresora.{' '}
+              {design
+                ? `Al medir el insert con una regla, debe dar ${formatMm(design.size.widthMm)} × ${formatMm(design.size.heightMm)} mm.`
+                : 'Al medir cada lámina con una regla, debe dar lo que pone en su modelo de Kindle.'}
             </p>
             {onResize && (
               <button type="button" className="min-h-11 text-sm font-semibold text-wine underline" onClick={onResize}>
