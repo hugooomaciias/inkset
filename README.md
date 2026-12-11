@@ -9,6 +9,8 @@ transparente, en la parte trasera de un Kindle. Funciona en el móvil y en el or
 - [x] **Fase 2.** Supabase: cuenta, diseños en la nube y biblioteca de stickers.
 - [x] **Fase 3.** App instalable, quitar el fondo de las fotos y varios inserts por A4.
 
+Al abrir la app sale una portada para acceder o continuar sin cuenta.
+
 Sin cuenta, los diseños se guardan solo en el navegador donde se crean: si se borran sus datos, se
 pierden. Con cuenta, se guardan también en Supabase.
 
@@ -87,7 +89,7 @@ del Scribe, uno.
 
 ## Configurar Supabase
 
-Sin Supabase la app funciona, pero guarda solo en el dispositivo y no muestra «Entrar».
+Sin Supabase la app funciona, pero guarda solo en el dispositivo y no muestra «Acceder».
 
 ### 1. Crear el proyecto
 
@@ -186,7 +188,7 @@ src/
   components/
     editor/     Lienzo y paneles
     ui/         Botones, campos, diálogos y panel inferior
-  pages/        Mis diseños, editor y entrada
+  pages/        Portada, mis diseños, editor y acceso
 supabase/
   migrations/   Tabla, buckets y reglas de acceso
 ```

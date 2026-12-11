@@ -10,13 +10,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: keyof typeof VARIANTS
 }
 
+/** Para que un enlace se vea como un botón. */
+export const buttonClass = (variant: keyof typeof VARIANTS = 'secondary', className = '') =>
+  `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold transition-colors disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-5 [&_svg]:shrink-0 ${VARIANTS[variant]} ${className}`
+
 export function Button({ variant = 'secondary', className = '', ...props }: ButtonProps) {
   return (
-    <button
-      type="button"
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold transition-colors disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-5 [&_svg]:shrink-0 ${VARIANTS[variant]} ${className}`}
-      {...props}
-    />
+    <button type="button" className={buttonClass(variant, className)} {...props} />
   )
 }
 

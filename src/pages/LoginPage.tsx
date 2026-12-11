@@ -56,11 +56,11 @@ export function LoginPage() {
   return (
     <main className="mx-auto flex min-h-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-10">
       <Link to="/" className="-ml-2 inline-flex min-h-11 items-center gap-2 self-start rounded-xl px-2 font-bold">
-        <ArrowLeft className="size-5" /> Mis diseños
+        <ArrowLeft className="size-5" /> Volver
       </Link>
       <form onSubmit={submit} className="my-auto space-y-5 py-8">
         <div>
-          <h1 className="text-4xl">{sent ? 'Mira tu correo' : 'Entra en Inkset'}</h1>
+          <h1 className="text-4xl">{sent ? 'Mira tu correo' : 'Accede a Inkset'}</h1>
           <p className="mt-2 text-lg text-ink-soft">
             {sent ? (
               <>
@@ -110,7 +110,7 @@ export function LoginPage() {
 
         <Button type="submit" variant="primary" className="w-full" disabled={busy || (sent && code.length < 6)}>
           {busy ? <LoaderCircle className="animate-spin" /> : !sent && <Mail />}
-          {sent ? 'Entrar' : 'Enviarme el código'}
+          {sent ? 'Acceder' : 'Enviarme el código'}
         </Button>
 
         {sent && (

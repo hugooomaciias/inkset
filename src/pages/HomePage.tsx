@@ -1,8 +1,9 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { CloudOff, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AccountButton } from '../components/AccountButton'
 import { InstallButton } from '../components/InstallButton'
+import { SourceLink } from '../components/SourceLink'
 import { SizeFields } from '../components/editor/SizeFields'
 import { Button, IconButton } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
@@ -81,6 +82,18 @@ export function HomePage() {
         </p>
       )}
 
+      {supabase && ready && !userId && (
+        <p className="mb-8 flex items-start gap-3 rounded-2xl bg-cream-dark p-4">
+          <CloudOff className="mt-0.5 size-5 shrink-0 text-wine" />
+          <span>
+            <strong>Estás sin cuenta.</strong> Tus diseños están solo en este navegador y puedes perderlos.{' '}
+            <Link to="/entrar" className="font-bold text-wine underline underline-offset-4">
+              Acceder para guardarlos
+            </Link>
+          </span>
+        </p>
+      )}
+
       {designs?.length === 0 && userId && sync === 'syncing' && (
         <p role="status" className="mb-6 text-ink-soft">
           Buscando los diseños de tu cuenta…
@@ -96,10 +109,7 @@ export function HomePage() {
 
       {designs && designs.length > 0 && (
         <section>
-          <h2 className="text-2xl">Mis diseños</h2>
-          <p className="mt-1 mb-5 text-ink-soft empty:hidden">
-            {supabase && !userId && 'Están solo en este dispositivo. Entra para guardarlos en tu cuenta.'}
-          </p>
+          <h2 className="mb-5 text-2xl">Mis diseños</h2>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {designs.map((d) => (
               <li key={d.id} className="flex flex-col">
@@ -121,17 +131,7 @@ export function HomePage() {
         </section>
       )}
 
-      {/* La licencia AGPL obliga a ofrecer el código a quien use la app. */}
-      <footer className="mt-auto pt-12 text-center text-sm text-ink-soft">
-        <a
-          href="https://github.com/hugooomaciias/inkset"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-block p-3 underline underline-offset-4 hover:text-ink"
-        >
-          Código fuente
-        </a>
-      </footer>
+      <SourceLink />
 
       {choosing && (
         <Dialog title="¿Para qué Kindle?" onClose={() => setChoosing(false)}>

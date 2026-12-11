@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { requestSync, signOut, useAccount, type SyncState } from '../store/accountStore'
-import { Button } from './ui/Button'
+import { Button, buttonClass } from './ui/Button'
 import { Dialog } from './ui/Dialog'
 
 const SYNC: Record<SyncState, { icon: typeof Cloud; label: string }> = {
@@ -22,11 +22,8 @@ export function AccountButton() {
   if (!supabase || !ready) return null
   if (!userId) {
     return (
-      <Link
-        to="/entrar"
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-paper px-5 font-bold hover:bg-cream-dark"
-      >
-        <CircleUserRound className="size-5" /> Entrar
+      <Link to="/entrar" className={buttonClass()}>
+        <CircleUserRound /> Acceder
       </Link>
     )
   }

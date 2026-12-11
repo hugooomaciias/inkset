@@ -101,9 +101,11 @@ function Editor() {
   const userId = useAccount((s) => s.userId)
   const sync = useAccount((s) => s.sync)
   const saveLabel =
-    status !== 'saved' || !userId
+    status !== 'saved'
       ? SAVE_LABELS[status]
-      : { idle: 'Guardado en tu cuenta', syncing: 'Guardando…', offline: PENDING_LABEL, error: PENDING_LABEL }[sync]
+      : !userId
+        ? 'Solo en este dispositivo'
+        : { idle: 'Guardado en tu cuenta', syncing: 'Guardando…', offline: PENDING_LABEL, error: PENDING_LABEL }[sync]
   useShortcuts()
 
   const [panel, setPanel] = useState<Panel | null>(null)

@@ -14,18 +14,34 @@ interface AccountState {
   ready: boolean
   userId: string | null
   email: string | null
+  /** Ha elegido usar la app sin cuenta. */
+  guest: boolean
   sync: SyncState
   /** Cambia cuando la sincronización puede haber modificado los datos del dispositivo. */
   dataVersion: number
 }
 
+/** Dura lo que la pestaña: al volver otro día se muestra de nuevo la portada. */
+const GUEST_KEY = 'inkset-sin-cuenta'
+
 export const useAccount = create<AccountState>(() => ({
   ready: supabase === null,
   userId: null,
   email: null,
+  guest: sessionStorage.getItem(GUEST_KEY) !== null,
   sync: 'idle',
   dataVersion: 0,
 }))
+
+export function continueAsGuest() {
+  sessionStorage.setItem(GUEST_KEY, '1')
+  useAccount.setState({ guest: true })
+}
+
+export function leaveGuest() {
+  sessionStorage.removeItem(GUEST_KEY)
+  useAccount.setState({ guest: false })
+}
 
 /** Última cuenta usada, para ver los diseños sin conexión aunque la sesión no se pueda renovar. */
 const LAST_USER_KEY = 'inkset-usuario'
@@ -69,6 +85,7 @@ function lastUser(): { id: string; email: string | null } | null {
 async function enter(userId: string, email: string | null) {
   // Antes de mostrar la cuenta, para que los diseños del dispositivo no parezcan haber desaparecido.
   await adoptLocalData(userId).catch(() => undefined)
+  leaveGuest()
   useAccount.setState((s) => ({ ready: true, userId, email, dataVersion: s.dataVersion + 1 }))
   requestSync()
 }
