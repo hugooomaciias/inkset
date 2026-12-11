@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   Check,
-  ImageIcon,
   Layers,
   PaintBucket,
   Printer,
@@ -32,7 +31,7 @@ import { useAutosave } from '../hooks/useAutosave'
 import { useHeight } from '../hooks/useHeight'
 import { useIsDesktop } from '../hooks/useMediaQuery'
 import { useShortcuts } from '../hooks/useShortcuts'
-import { createImageElement, createTextElement } from '../lib/designFactory'
+import { createTextElement } from '../lib/designFactory'
 import { ACCEPTED_IMAGES, importImage } from '../lib/images'
 import { getAsset, getDesign, putAsset } from '../lib/localDb'
 import type { Cutout } from '../lib/removeBackground'
@@ -118,7 +117,6 @@ function Editor() {
   const [error, setError] = useState<string | null>(null)
   const [cutting, setCutting] = useState<{ el: ImageElement; photo: Blob } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
-  const fileTarget = useRef<'element' | 'background'>('element')
 
   const hasSelection = selected !== null
   useEffect(() => {
@@ -130,26 +128,14 @@ function Editor() {
     setPanel('element')
   }, [])
 
-  const pickImage = (target: 'element' | 'background') => {
-    fileTarget.current = target
-    fileInput.current!.multiple = target === 'element'
-    fileInput.current!.click()
-  }
-
-  const onFiles = async (files: File[]) => {
-    const target = fileTarget.current
+  const setPhoto = async (file: File) => {
     setError(null)
-    for (const file of files) {
-      try {
-        const asset = await importImage(file)
-        const current = useEditor.getState().design
-        if (current?.id !== design.id) return
-        if (target === 'background') {
-          setBackground({ type: 'image', assetId: asset.id, zoom: 1, focusX: 0.5, focusY: 0.5 })
-        } else addElement(createImageElement(current.size, asset))
-      } catch {
-        setError(`No se ha podido añadir «${file.name}». Prueba con una imagen PNG, JPG o WebP.`)
-      }
+    try {
+      const asset = await importImage(file)
+      if (useEditor.getState().design?.id !== design.id) return
+      setBackground({ type: 'image', assetId: asset.id, zoom: 1, focusX: 0.5, focusY: 0.5 })
+    } catch {
+      setError(`No se ha podido añadir «${file.name}». Prueba con una imagen PNG, JPG o WebP.`)
     }
   }
 
@@ -177,7 +163,7 @@ function Editor() {
   const toggle = (p: Panel) => setPanel((current) => (current === p && !desktop ? null : p))
 
   const renderPanel = (p: Panel) => {
-    if (p === 'background') return <BackgroundPanel design={design} onPickImage={() => pickImage('background')} />
+    if (p === 'background') return <BackgroundPanel design={design} onPickImage={() => fileInput.current!.click()} />
     if (p === 'stickers') return <StickersPanel design={design} onError={setError} />
     if (p === 'layers') return <LayersPanel design={design} />
     if (p === 'size') return <SizePanel design={design} />
@@ -195,7 +181,6 @@ function Editor() {
         active={activePanel === 'background'}
         onClick={() => toggle('background')}
       />
-      <ToolButton icon={ImageIcon} label="Imagen" onClick={() => pickImage('element')} />
       <ToolButton
         icon={Sticker}
         label="Stickers"
@@ -359,9 +344,9 @@ function Editor() {
         accept={ACCEPTED_IMAGES}
         className="hidden"
         onChange={(e) => {
-          const files = [...(e.target.files ?? [])]
+          const file = e.target.files?.[0]
           e.target.value = ''
-          void onFiles(files)
+          if (file) void setPhoto(file)
         }}
       />
       <Presence>

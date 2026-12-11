@@ -1,4 +1,4 @@
-import { Close, Plus } from '../ui/icons'
+import { Close, ImageAdd } from '../ui/icons'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useObjectUrl } from '../../hooks/useObjectUrl'
 import { createImageElement } from '../../lib/designFactory'
@@ -33,10 +33,11 @@ export function StickersPanel({ design, onError }: Props) {
   useEffect(() => void reload(), [reload, dataVersion])
 
   const upload = async (files: File[]) => {
+    setRemoving(false)
     for (const file of files) {
       try {
         const asset = await prepareImage(file)
-        if (await hasTransparency(asset.blob)) await save(asset)
+        if (await hasTransparency(asset.blob)) await keep(asset)
         else setPhotos((p) => [...p, asset])
       } catch {
         onError(`No se ha podido añadir «${file.name}». Prueba con una imagen PNG, JPG o WebP.`)
@@ -50,15 +51,23 @@ export function StickersPanel({ design, onError }: Props) {
     requestSync()
   }
 
-  const resolvePhoto = (asset: Asset) => {
-    setPhotos((p) => p.slice(1))
-    save(asset).catch(() => onError('No se ha podido guardar el sticker.'))
+  /** Lo que se sube queda en la biblioteca y, además, en el diseño. */
+  const keep = async (asset: Asset) => {
+    await save(asset)
+    await use(asset)
   }
 
-  const use = async ({ id, blob, width, height }: Sticker) => {
+  const resolvePhoto = (asset: Asset) => {
+    setPhotos((p) => p.slice(1))
+    keep(asset).catch(() => onError('No se ha podido guardar el sticker.'))
+  }
+
+  const use = async ({ id, blob, width, height }: Asset) => {
     try {
       // El diseño guarda su propia copia: borrar el sticker de la biblioteca no lo estropea.
       await putAsset({ id, blob, width, height, createdAt: Date.now() })
+      // Mientras se guardaba se puede haber salido del diseño.
+      if (useEditor.getState().design?.id !== design.id) return
       addElement(createImageElement(design.size, { id, width, height }))
     } catch {
       onError('No se ha podido añadir el sticker.')
@@ -71,54 +80,50 @@ export function StickersPanel({ design, onError }: Props) {
     requestSync()
   }
 
-  const empty = stickers?.length === 0
-  const deleting = removing && !empty
+  const deleting = removing && stickers?.length !== 0
   return (
     <div className="space-y-6">
-      <Suspense fallback={<div className="h-30" />}>
-        <CatalogStickers design={design} onError={onError} />
-      </Suspense>
-      <section className="space-y-4">
-        <h3 className="mb-3">Mis stickers</h3>
-        <div className="flex flex-wrap gap-2">
-          <Button className="flex-1 px-3! whitespace-nowrap" onClick={() => input.current!.click()}>
-            <Plus /> Añadir
-          </Button>
-          {!empty && (
+      <div className="space-y-3">
+        <Button className="w-full" onClick={() => input.current!.click()}>
+          <ImageAdd /> Subir foto o sticker
+        </Button>
+        <Suspense fallback={<div className="h-30" />}>
+          <CatalogStickers design={design} onError={onError} />
+        </Suspense>
+      </div>
+      {stickers && stickers.length > 0 && (
+        <section>
+          <div className="mb-2 flex items-center justify-between">
+            <h3>Mis stickers</h3>
             <Button
-              variant={deleting ? 'primary' : 'secondary'}
-              className="flex-1 px-3!"
+              variant={deleting ? 'primary' : 'ghost'}
+              className={`min-h-11! px-3! text-sm ${deleting ? '' : '-mr-3'}`}
               onClick={() => setRemoving(!deleting)}
             >
               {deleting ? 'Listo' : 'Borrar'}
             </Button>
-          )}
-        </div>
-        {empty && (
-          <p className="text-ink-soft">
-            Guarda aquí los stickers que uses a menudo. Si subes una foto, puedes quitarle el fondo.
-          </p>
-        )}
-        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-3">
-          {stickers?.map((s) => (
-            <li key={s.id}>
-              <button
-                type="button"
-                aria-label={deleting ? 'Borrar sticker' : 'Añadir sticker al diseño'}
-                onClick={() => void (deleting ? remove(s) : use(s))}
-                className="relative grid aspect-square w-full place-items-center press-soft rounded-control bg-white p-1.5 shadow-card"
-              >
-                <StickerImage blob={s.blob} />
-                {deleting && (
-                  <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-wine text-paper">
-                    <Close className="size-4" />
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+          </div>
+          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-3">
+            {stickers.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  aria-label={deleting ? 'Borrar sticker' : 'Añadir sticker al diseño'}
+                  onClick={() => void (deleting ? remove(s) : use(s))}
+                  className="relative grid aspect-square w-full place-items-center press-soft rounded-control bg-white p-1.5 shadow-card"
+                >
+                  <StickerImage blob={s.blob} />
+                  {deleting && (
+                    <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-wine text-paper">
+                      <Close className="size-4" />
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <input
         ref={input}
         type="file"
@@ -136,8 +141,8 @@ export function StickersPanel({ design, onError }: Props) {
           <CutoutDialog
             key={photos[0].id}
             photo={photos[0].blob}
-            keepLabel="Guardar con fondo"
-            useLabel="Guardar sticker"
+            keepLabel="Usar con fondo"
+            useLabel="Usar sin fondo"
             onKeep={() => resolvePhoto(photos[0])}
             onUse={({ asset }) => resolvePhoto(asset)}
           />
