@@ -10,8 +10,14 @@ export function UpdateNotice() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, registration) {
+      if (!registration) return
+      const check = () => {
+        if (navigator.onLine) registration.update().catch(() => undefined)
+      }
+      check()
       // Una app instalada puede pasar días abierta sin recargarse.
-      if (registration) setInterval(() => navigator.onLine && void registration.update().catch(() => undefined), CHECK_MS)
+      setInterval(check, CHECK_MS)
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check())
     },
   })
   if (!needRefresh) return null
