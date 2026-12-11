@@ -25,11 +25,14 @@ const ACCENT = '#8c2f39'
 
 interface Props {
   design: Design
+  /** Lo que tapan la cabecera y, en el móvil, la barra y el panel inferiores. */
+  topInset: number
   bottomInset: number
+  zoomBar: boolean
   onEdit: (id: string) => void
 }
 
-export function EditorCanvas({ design, bottomInset, onEdit }: Props) {
+export function EditorCanvas({ design, topInset, bottomInset, zoomBar, onEdit }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<Konva.Stage>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
@@ -48,7 +51,9 @@ export function EditorCanvas({ design, bottomInset, onEdit }: Props) {
     containerRef,
     stageRef,
     size,
+    topInset,
     bottomInset,
+    zoomBar,
     onPinchStart: cancelDrag,
   })
 
@@ -159,8 +164,9 @@ export function EditorCanvas({ design, bottomInset, onEdit }: Props) {
         )}
       </div>
       <div
-        hidden={bottomInset > 0}
-        className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-2xl border border-line bg-paper p-1 shadow-soft [&[hidden]]:hidden"
+        inert={!zoomBar}
+        style={{ bottom: zoomBar ? bottomInset + 12 : 12 }}
+        className={`material absolute left-1/2 flex -translate-x-1/2 gap-1 rounded-card p-1 shadow-float transition-opacity duration-200 ${zoomBar ? '' : 'opacity-0'}`}
       >
         <IconButton label="Alejar" onClick={() => zoomCenter(1 / 1.3)}>
           <Minus />
@@ -168,7 +174,7 @@ export function EditorCanvas({ design, bottomInset, onEdit }: Props) {
         <IconButton label="Acercar" onClick={() => zoomCenter(1.3)}>
           <Plus />
         </IconButton>
-        <IconButton label="Ajustar a la pantalla" onClick={fit}>
+        <IconButton label="Ajustar a la pantalla" onClick={() => fit()}>
           <FitScreen />
         </IconButton>
       </div>

@@ -15,7 +15,7 @@ export function LayersPanel({ design }: { design: Design }) {
         .map((el, i) => (
           <li
             key={el.id}
-            className={`flex flex-wrap items-center justify-end rounded-xl border ${el.id === selectedId ? 'border-wine bg-wine/8' : 'border-line'}`}
+            className={`flex flex-wrap items-center justify-end rounded-control ${el.id === selectedId ? 'bg-wine/8 shadow-[inset_0_0_0_2px_var(--color-wine)]' : 'bg-ink/5'}`}
           >
             <button
               type="button"

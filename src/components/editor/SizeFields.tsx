@@ -53,7 +53,7 @@ function MmInput({ label, value, min, max, onCommit }: MmInputProps) {
     if (next !== value) onCommit(next)
   }
   return (
-    <label className="text-sm font-bold text-ink-soft">
+    <label className="text-sm font-medium text-ink-soft">
       {label}
       <input
         className="input mt-1 font-normal text-ink"

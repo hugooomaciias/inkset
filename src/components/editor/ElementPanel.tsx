@@ -62,7 +62,7 @@ function TextFields({ el, update }: { el: TextElement; update: Update }) {
   const font = fontOption(el.fontFamily)
   return (
     <>
-      <label className="block text-sm font-bold text-ink-soft">
+      <label className="block text-sm font-medium text-ink-soft">
         Texto
         <textarea
           rows={2}
@@ -72,7 +72,7 @@ function TextFields({ el, update }: { el: TextElement; update: Update }) {
         />
       </label>
       <Field label="Fuente">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:max-h-60 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:px-1">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 max-lg:[scrollbar-width:none] lg:mx-0 lg:max-h-60 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:px-1">
           {FONTS.map((f) => (
             <button
               key={f.family}
@@ -80,7 +80,7 @@ function TextFields({ el, update }: { el: TextElement; update: Update }) {
               aria-pressed={f.family === el.fontFamily}
               onClick={() => update({ fontFamily: f.family, bold: el.bold && f.bold, italic: el.italic && f.italic })}
               style={{ fontFamily: `"${f.family}"` }}
-              className={`min-h-12 shrink-0 rounded-xl border px-4 text-left text-lg whitespace-nowrap ${f.family === el.fontFamily ? 'border-wine bg-wine/8' : 'border-line'}`}
+              className={`min-h-12 shrink-0 press-soft rounded-control px-4 text-left text-lead whitespace-nowrap ${f.family === el.fontFamily ? 'bg-wine/8 shadow-[inset_0_0_0_2px_var(--color-wine)]' : 'bg-ink/5 hover:bg-ink/8'}`}
             >
               {f.family}
             </button>
@@ -105,7 +105,7 @@ function TextFields({ el, update }: { el: TextElement; update: Update }) {
           active={el.bold}
           disabled={!font.bold}
           onClick={() => update({ bold: !el.bold })}
-          className="size-13! border border-line font-bold"
+          className="size-13! font-bold not-aria-pressed:bg-ink/8"
         >
           N
         </IconButton>
@@ -114,7 +114,7 @@ function TextFields({ el, update }: { el: TextElement; update: Update }) {
           active={el.italic}
           disabled={!font.italic}
           onClick={() => update({ italic: !el.italic })}
-          className="size-13! border border-line italic"
+          className="size-13! italic not-aria-pressed:bg-ink/8"
         >
           C
         </IconButton>

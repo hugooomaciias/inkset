@@ -1,6 +1,7 @@
 import type Konva from 'konva'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { InsertSize } from '../types/design'
+import { animateSpring, type SpringAnimation } from '../lib/spring'
 import { clamp } from '../lib/units'
 
 /** Posición y escala (píxeles por milímetro) del insert en la pantalla. */
@@ -20,13 +21,17 @@ interface Options {
   containerRef: RefObject<HTMLDivElement | null>
   stageRef: RefObject<Konva.Stage | null>
   size: InsertSize
-  /** Altura tapada por el panel inferior en el móvil. */
+  /** Altura tapada por la cabecera. */
+  topInset: number
+  /** Altura tapada por la barra y el panel inferiores en el móvil. */
   bottomInset: number
+  /** Si hay que dejar sitio a los botones de zoom. */
+  zoomBar: boolean
   /** Un segundo dedo toca la pantalla: hay que cancelar lo que se estuviera arrastrando. */
   onPinchStart: () => void
 }
 
-export function useViewport({ containerRef, stageRef, size, bottomInset, onPinchStart }: Options) {
+export function useViewport({ containerRef, stageRef, size, topInset, bottomInset, zoomBar, onPinchStart }: Options) {
   const [viewport, setViewport] = useState<Viewport>({ x: 0, y: 0, scale: 1 })
   const [container, setContainer] = useState({ width: 0, height: 0 })
   const [panning, setPanning] = useState(false)
@@ -39,25 +44,66 @@ export function useViewport({ containerRef, stageRef, size, bottomInset, onPinch
   const pinchStart = useRef(onPinchStart)
   pinchStart.current = onPinchStart
 
-  const fit = useCallback(() => {
-    autoFit.current = true
-    if (!container.width || !container.height) return
-    const free = Math.max(120, container.height - (bottomInset || ZOOM_BAR_PX))
-    const pad = Math.min(32, container.width * 0.06)
-    const scale = Math.max(
-      MIN_SCALE,
-      Math.min((container.width - pad * 2) / size.widthMm, (free - pad * 2) / size.heightMm),
-    )
-    setViewport({
-      scale,
-      x: (container.width - size.widthMm * scale) / 2,
-      y: (free - size.heightMm * scale) / 2,
-    })
-  }, [container, bottomInset, size.widthMm, size.heightMm])
+  const animation = useRef<SpringAnimation | null>(null)
+  /** Adónde va la animación en curso: pulsar + dos veces seguidas acerca dos pasos. */
+  const target = useRef<Viewport | null>(null)
+  const stop = useCallback(() => {
+    const velocity = animation.current?.stop()
+    animation.current = null
+    target.current = null
+    return velocity
+  }, [])
+  useEffect(() => () => void stop(), [stop])
 
+  const glideTo = useCallback(
+    (to: Viewport) => {
+      const velocity = stop()
+      const { x, y, scale } = current.current
+      target.current = to
+      animation.current = animateSpring({
+        from: [x, y, scale],
+        to: [to.x, to.y, to.scale],
+        velocity,
+        precision: [0.2, 0.2, 0.002],
+        onUpdate: ([x, y, scale]) => setViewport({ x, y, scale }),
+        onDone: () => {
+          animation.current = null
+          target.current = null
+        },
+      })
+    },
+    [stop],
+  )
+
+  const fit = useCallback(
+    (animate = true) => {
+      autoFit.current = true
+      if (!container.width || !container.height) return
+      const free = Math.max(120, container.height - topInset - bottomInset - (zoomBar ? ZOOM_BAR_PX : 0))
+      const pad = Math.min(32, container.width * 0.06)
+      const scale = Math.max(
+        MIN_SCALE,
+        Math.min((container.width - pad * 2) / size.widthMm, (free - pad * 2) / size.heightMm),
+      )
+      const next = {
+        scale,
+        x: (container.width - size.widthMm * scale) / 2,
+        y: topInset + (free - size.heightMm * scale) / 2,
+      }
+      if (animate) return glideTo(next)
+      stop()
+      setViewport(next)
+    },
+    [container, topInset, bottomInset, zoomBar, size.widthMm, size.heightMm, glideTo, stop],
+  )
+
+  // Al redimensionar la ventana se ajusta en el acto; al abrir un panel o cambiar de medidas, con suavidad.
+  const placedIn = useRef<{ container: object; topInset: number } | null>(null)
   useLayoutEffect(() => {
-    if (autoFit.current) fit()
-  }, [fit])
+    const before = placedIn.current
+    if (autoFit.current) fit(before?.container === container && before.topInset === topInset)
+    placedIn.current = { container, topInset }
+  }, [fit, container, topInset])
 
   useLayoutEffect(() => {
     const el = containerRef.current!
@@ -67,18 +113,30 @@ export function useViewport({ containerRef, stageRef, size, bottomInset, onPinch
     return () => observer.disconnect()
   }, [containerRef])
 
-  const zoomAt = useCallback((px: number, py: number, factor: number, panX = 0, panY = 0) => {
-    autoFit.current = false
-    setViewport((v) => {
-      const scale = clamp(v.scale * factor, MIN_SCALE, MAX_SCALE)
-      const k = scale / v.scale
-      return { scale, x: px - (px - v.x) * k + panX, y: py - (py - v.y) * k + panY }
-    })
-  }, [])
+  const zoomAt = useCallback(
+    (px: number, py: number, factor: number, panX = 0, panY = 0) => {
+      autoFit.current = false
+      stop()
+      setViewport((v) => {
+        const scale = clamp(v.scale * factor, MIN_SCALE, MAX_SCALE)
+        const k = scale / v.scale
+        return { scale, x: px - (px - v.x) * k + panX, y: py - (py - v.y) * k + panY }
+      })
+    },
+    [stop],
+  )
 
   const zoomCenter = useCallback(
-    (factor: number) => zoomAt(container.width / 2, (container.height - bottomInset) / 2, factor),
-    [zoomAt, container, bottomInset],
+    (factor: number) => {
+      autoFit.current = false
+      const from = target.current ?? current.current
+      const scale = clamp(from.scale * factor, MIN_SCALE, MAX_SCALE)
+      const k = scale / from.scale
+      const px = container.width / 2
+      const py = (topInset + container.height - bottomInset) / 2
+      glideTo({ scale, x: px - (px - from.x) * k, y: py - (py - from.y) * k })
+    },
+    [glideTo, container, topInset, bottomInset],
   )
 
   useEffect(() => {
@@ -131,6 +189,7 @@ export function useViewport({ containerRef, stageRef, size, bottomInset, onPinch
         if (!gesture.current.moved) {
           if (Math.hypot(p.x - start.x, p.y - start.y) < TAP_SLOP_PX) return
           gesture.current.moved = true
+          stop()
           setPanning(true)
         }
         autoFit.current = false
@@ -190,7 +249,7 @@ export function useViewport({ containerRef, stageRef, size, bottomInset, onPinch
       window.removeEventListener('keyup', onKey)
       window.removeEventListener('blur', onBlur)
     }
-  }, [containerRef, stageRef, zoomAt])
+  }, [containerRef, stageRef, zoomAt, stop])
 
   return { viewport, container, fit, zoomCenter, gesture, panning }
 }

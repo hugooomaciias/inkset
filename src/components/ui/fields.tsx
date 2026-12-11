@@ -1,10 +1,10 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { SWATCHES } from '../../data/palettes'
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div role="group" aria-label={label}>
-      <p className="mb-2 text-sm font-bold text-ink-soft">{label}</p>
+      <p className="mb-2 text-sm font-medium text-ink-soft">{label}</p>
       {children}
     </div>
   )
@@ -25,7 +25,7 @@ export function Slider({ label, value, min, max, step = 1, format = String, onCh
   return (
     <div>
       <div className="flex justify-between text-sm">
-        <label htmlFor={id} className="font-bold text-ink-soft">
+        <label htmlFor={id} className="font-medium text-ink-soft">
           {label}
         </label>
         <output htmlFor={id} className="tabular-nums">
@@ -36,6 +36,7 @@ export function Slider({ label, value, min, max, step = 1, format = String, onCh
         id={id}
         type="range"
         className="slider"
+        style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         value={value}
         min={min}
         max={max}
@@ -55,8 +56,14 @@ interface SegmentedProps<T extends string> {
 }
 
 export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+  const index = options.findIndex((o) => o.value === value)
   return (
-    <div role="group" aria-label={label} className="flex gap-1 rounded-2xl bg-cream-dark p-1">
+    <div role="group" aria-label={label} className="relative flex rounded-control bg-ink/8 p-1">
+      <span
+        aria-hidden
+        className="segment-thumb absolute inset-y-1 left-1 rounded-inner bg-paper shadow-soft transition-[translate] duration-300 ease-spring"
+        style={{ width: `calc((100% - 0.5rem) / ${options.length})`, translate: `${index * 100}%` }}
+      />
       {options.map((o) => (
         <button
           key={o.value}
@@ -64,7 +71,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
           aria-label={o.name}
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`grid min-h-11 flex-1 place-items-center rounded-xl px-2 text-sm font-bold [&_svg]:size-5 ${o.value === value ? 'bg-paper shadow-soft' : 'text-ink-soft'}`}
+          className={`relative grid min-h-11 flex-1 place-items-center rounded-inner px-2 text-sm font-medium [&_svg]:size-5 ${o.value === value ? '' : 'text-ink-soft'}`}
         >
           {o.label}
         </button>
@@ -83,7 +90,7 @@ interface ColorPickerProps {
 
 export function ColorPicker({ label, value, onChange, compact }: ColorPickerProps) {
   const custom = (
-    <label className="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-paper px-3 text-sm font-bold focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-wine">
+    <label className="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-control bg-ink/5 px-3 text-sm font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-wine">
       <span className="size-6 rounded-full border border-ink/20" style={{ background: value }} />
       {compact ? label : 'Otro color'}
       <input

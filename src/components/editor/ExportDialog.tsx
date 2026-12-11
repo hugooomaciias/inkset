@@ -27,7 +27,8 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
     setError(null)
     if (format === 'a4' && choices.length === 0) return
     const prepare = async () => {
-      if (format === 'png') return new File([await exportPng(design)], fileName(design.name, 'png'), { type: 'image/png' })
+      if (format === 'png')
+        return new File([await exportPng(design)], fileName(design.name, 'png'), { type: 'image/png' })
       const pdf = await import('../../lib/export/pdf')
       const blob = await (format === 'pdf'
         ? pdf.exportPdf(design, { cutLine })
@@ -65,30 +66,32 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
         />
         {format === 'a4' && <SheetPicker current={design} choices={choices} onChange={setChoices} />}
         {format !== 'png' ? (
-          <label className="flex min-h-12 items-center gap-3">
+          <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4">
+            Dibujar una línea fina por donde recortar
             <input
               type="checkbox"
-              className="size-6 shrink-0 accent-wine"
+              role="switch"
+              className="switch"
               checked={cutLine}
               onChange={(e) => setCutLine(e.target.checked)}
             />
-            Dibujar una línea fina por donde recortar
           </label>
         ) : (
           <p className="flex min-h-12 items-center">Con las esquinas redondeadas y transparentes, a 300 ppp.</p>
         )}
-        <div className="flex gap-3 rounded-2xl bg-cream-dark p-4">
+        <div className="flex gap-3 rounded-card bg-cream-dark p-4">
           <Printer className="mt-0.5 size-6 shrink-0 text-wine" />
           <div>
-            <p className="font-bold">Imprime al 100 % («tamaño real»)</p>
+            <p className="font-semibold">Imprime al 100 % («tamaño real»)</p>
             <p className="text-sm">
-              Desactiva «ajustar a la página» en la impresora. Al medir {format === 'a4' ? `«${design.name}»` : 'el insert'} con
-              una regla, debe dar {formatMm(widthMm)} × {formatMm(heightMm)} mm.
+              Desactiva «ajustar a la página» en la impresora. Al medir{' '}
+              {format === 'a4' ? `«${design.name}»` : 'el insert'} con una regla, debe dar {formatMm(widthMm)} ×{' '}
+              {formatMm(heightMm)} mm.
             </p>
           </div>
         </div>
         {error && (
-          <p role="alert" className="font-bold text-wine">
+          <p role="alert" className="font-semibold text-wine">
             {error}
           </p>
         )}
@@ -100,9 +103,7 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
           {file && canShare(file) && (
             <Button
               className="flex-1"
-              onClick={() =>
-                shareFile(file).catch(() => setError('No se ha podido compartir. Prueba a descargarlo.'))
-              }
+              onClick={() => shareFile(file).catch(() => setError('No se ha podido compartir. Prueba a descargarlo.'))}
             >
               <Share /> Compartir
             </Button>

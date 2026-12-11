@@ -6,6 +6,7 @@ import { SourceLink } from '../components/SourceLink'
 import { SizeFields } from '../components/editor/SizeFields'
 import { Button, IconButton } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
+import { Presence } from '../components/ui/Presence'
 import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS, modelName } from '../data/kindleModels'
 import { useObjectUrl } from '../hooks/useObjectUrl'
 import { createDesign } from '../lib/designFactory'
@@ -58,99 +59,104 @@ export function HomePage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+    <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
       <AppHeader />
       <main className="pt-8 lg:pt-10">
+        {error && (
+          <p role="alert" className="mb-6 rounded-card border border-wine bg-paper p-4">
+            {error}
+          </p>
+        )}
 
-      {error && (
-        <p role="alert" className="mb-6 rounded-2xl border border-wine bg-paper p-4">
-          {error}
-        </p>
-      )}
+        {supabase && ready && !userId && (
+          <p className="mb-8 flex items-start gap-2 text-sm text-ink-soft">
+            <CloudOff className="mt-0.5 size-4.5 shrink-0" />
+            <span>Estás sin cuenta: tus diseños están solo en este navegador y puedes perderlos.</span>
+          </p>
+        )}
 
-      {supabase && ready && !userId && (
-        <p className="mb-8 flex items-start gap-3 rounded-2xl bg-cream-dark p-4">
-          <CloudOff className="mt-0.5 size-5 shrink-0 text-wine" />
-          <span>
-            <strong>Estás sin cuenta.</strong> Tus diseños están solo en este navegador y puedes perderlos.{' '}
-            <Link to="/entrar" className="font-bold text-wine underline underline-offset-4">
-              Acceder para guardarlos
-            </Link>
-          </span>
-        </p>
-      )}
+        {designs?.length === 0 && userId && sync === 'syncing' && (
+          <p role="status" className="mb-6 text-ink-soft">
+            Buscando los diseños de tu cuenta…
+          </p>
+        )}
+        {designs?.length === 0 && (
+          <section>
+            <h1 className="mb-3 text-large">¿Qué Kindle tienes?</h1>
+            <p className="mb-8 text-lead text-ink-soft">
+              Elige el modelo y la lámina tendrá el tamaño justo para su carcasa.
+            </p>
+            <ModelChooser onChoose={create} />
+          </section>
+        )}
 
-      {designs?.length === 0 && userId && sync === 'syncing' && (
-        <p role="status" className="mb-6 text-ink-soft">
-          Buscando los diseños de tu cuenta…
-        </p>
-      )}
-      {designs?.length === 0 && (
-        <section>
-          <h1 className="mb-1 text-3xl tracking-tight sm:text-4xl">¿Qué Kindle tienes?</h1>
-          <p className="mb-5 text-ink-soft">Elige el modelo y la lámina tendrá el tamaño justo para su carcasa.</p>
-          <ModelChooser onChoose={create} />
-        </section>
-      )}
-
-      {designs && designs.length > 0 && (
-        <section>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-3xl tracking-tight sm:text-4xl">Mis diseños</h1>
-            <Button variant="primary" onClick={() => setChoosing(true)}>
-              <Plus /> Nuevo diseño
-            </Button>
-          </div>
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-            {designs.map((d) => (
-              <li key={d.id} className="flex flex-col">
-                <Link to={`/editor/${d.id}`} className="flex flex-1 items-end rounded-2xl">
-                  <Thumbnail stored={d} />
-                </Link>
-                <div className="mt-3 flex items-start justify-between gap-1">
-                  <div className="min-w-0">
-                    <p className="truncate font-bold">{d.design.name || 'Sin nombre'}</p>
-                    <p className="text-sm text-ink-soft">{modelName(d.design.modelId)}</p>
+        {designs && designs.length > 0 && (
+          <section>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-large">Mis diseños</h1>
+              <Button variant="primary" className="max-sm:px-4!" onClick={() => setChoosing(true)}>
+                <Plus /> Nuevo diseño
+              </Button>
+            </div>
+            <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+              {designs.map((d) => (
+                <li key={d.id} className="flex flex-col">
+                  <Link to={`/editor/${d.id}`} className="pressable press-soft flex flex-1 items-end rounded-card">
+                    <Thumbnail stored={d} />
+                  </Link>
+                  <div className="mt-3 flex items-start justify-between gap-1">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{d.design.name || 'Sin nombre'}</p>
+                      <p className="text-sm text-ink-soft">{modelName(d.design.modelId)}</p>
+                    </div>
+                    <IconButton
+                      label={`Borrar ${d.design.name}`}
+                      onClick={() => setDeleting(d)}
+                      className="-mt-2 -mr-2"
+                    >
+                      <Trash />
+                    </IconButton>
                   </div>
-                  <IconButton label={`Borrar ${d.design.name}`} onClick={() => setDeleting(d)} className="-mt-2 -mr-2">
-                    <Trash />
-                  </IconButton>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
       <SourceLink />
 
-      {choosing && (
-        <Dialog title="¿Para qué Kindle?" onClose={() => setChoosing(false)}>
-          <ModelChooser narrow onChoose={create} />
-        </Dialog>
-      )}
-      {deleting && (
-        <Dialog title="¿Borrar este diseño?" onClose={() => setDeleting(null)}>
-          <p className="mb-5">«{deleting.design.name}» se borrará {userId ? 'de tu cuenta' : 'de este dispositivo'} y no se podrá
-            recuperar.</p>
-          <div className="flex justify-end gap-2">
-            <Button onClick={() => setDeleting(null)}>Cancelar</Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                void deleteDesign(deleting.id)
-                  .catch(() => setError('No se ha podido borrar el diseño.'))
-                  .then(reload)
-                  .then(() => requestSync())
-                setDeleting(null)
-              }}
-            >
-              Borrar diseño
-            </Button>
-          </div>
-        </Dialog>
-      )}
+      <Presence>
+        {choosing && (
+          <Dialog title="¿Para qué Kindle?" onClose={() => setChoosing(false)}>
+            <ModelChooser narrow onChoose={create} />
+          </Dialog>
+        )}
+      </Presence>
+      <Presence>
+        {deleting && (
+          <Dialog title="¿Borrar este diseño?" onClose={() => setDeleting(null)}>
+            <p className="mb-5">
+              «{deleting.design.name}» se borrará {userId ? 'de tu cuenta' : 'de este dispositivo'} y no se podrá
+              recuperar.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button onClick={() => setDeleting(null)}>Cancelar</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  void deleteDesign(deleting.id)
+                    .catch(() => setError('No se ha podido borrar el diseño.'))
+                    .then(reload)
+                    .then(() => requestSync())
+                  setDeleting(null)
+                }}
+              >
+                Borrar diseño
+              </Button>
+            </div>
+          </Dialog>
+        )}
+      </Presence>
     </div>
   )
 }
@@ -185,7 +191,7 @@ function ModelChooser({ onChoose, narrow }: ChooserProps) {
   const [custom, setCustom] = useState<InsertSize | null>(null)
   return (
     <>
-      <div className={`grid gap-2 ${narrow ? '' : 'sm:grid-cols-2'}`}>
+      <div className={`grid gap-3 ${narrow ? '' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
         {KINDLE_MODELS.map((m) => {
           const size = insertSizeFor(m)
           return (
@@ -193,19 +199,19 @@ function ModelChooser({ onChoose, narrow }: ChooserProps) {
               key={m.id}
               type="button"
               onClick={() => onChoose(m.id)}
-              className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3 text-left hover:border-wine"
+              className="press-soft flex items-center gap-4 rounded-card bg-paper p-4 text-left shadow-card hover:shadow-float"
             >
               <span className="grid h-16 w-14 shrink-0 place-items-center">
                 {/* Silueta a escala, para distinguir los modelos de un vistazo. */}
                 <span
-                  className="block rounded-md border-2 border-ink bg-cream"
+                  className="block rounded-inner border-2 border-ink bg-cream"
                   style={{ width: size.widthMm / 3.9, height: size.heightMm / 3.9 }}
                 />
               </span>
               <span>
-                <span className="block font-bold">{m.name}</span>
+                <span className="block font-semibold">{m.name}</span>
                 <span className="block text-sm text-ink-soft">{m.detail}</span>
-                <span className="block text-sm text-ink-soft tabular-nums">
+                <span className="block text-sm text-ink-soft">
                   {formatMm(size.widthMm)} × {formatMm(size.heightMm)} mm
                 </span>
               </span>
@@ -214,15 +220,18 @@ function ModelChooser({ onChoose, narrow }: ChooserProps) {
         })}
       </div>
       {custom ? (
-        <div className="mt-4 space-y-3 rounded-2xl border border-line bg-paper p-4">
-          <p className="font-bold">Medidas de la lámina en milímetros</p>
+        <div className="mt-4 space-y-4 rounded-card bg-paper p-5 shadow-card">
+          <p className="font-semibold">Medidas de la lámina en milímetros</p>
           <SizeFields size={custom} onChange={setCustom} />
           <Button variant="primary" className="w-full" onClick={() => onChoose(CUSTOM_MODEL_ID, custom)}>
             Crear con estas medidas
           </Button>
         </div>
       ) : (
-        <Button className="mt-3 w-full" onClick={() => setCustom(insertSizeFor(KINDLE_MODELS[2]))}>
+        <Button
+          className={`mt-4 ${narrow ? 'w-full' : 'max-sm:w-full'}`}
+          onClick={() => setCustom(insertSizeFor(KINDLE_MODELS[2]))}
+        >
           Usar un tamaño personalizado
         </Button>
       )}

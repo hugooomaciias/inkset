@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useAccount } from '../store/accountStore'
 import { Button } from './ui/Button'
 import { Dialog } from './ui/Dialog'
+import { Presence } from './ui/Presence'
 
 const IOS_STEPS: [Icon, string][] = [
   [IosShare, 'Pulsa «Compartir» en el navegador.'],
@@ -12,7 +13,10 @@ const IOS_STEPS: [Icon, string][] = [
 ]
 const MENU_STEPS: [Icon, string][] = [
   [MoreVertical, 'Abre el menú del navegador, arriba a la derecha.'],
-  [Download, 'Elige «Instalar Inkset» o «Añadir a pantalla de inicio». Puede estar dentro de «Guardar y compartir» o de «Aplicaciones».'],
+  [
+    Download,
+    'Elige «Instalar Inkset» o «Añadir a pantalla de inicio». Puede estar dentro de «Guardar y compartir» o de «Aplicaciones».',
+  ],
 ]
 
 /**
@@ -38,28 +42,30 @@ export function InstallButton({ compact = false }: { compact?: boolean }) {
       <Button className={compact ? 'max-sm:px-3.5!' : ''} onClick={() => void install()}>
         <Download /> <span className={compact ? 'max-sm:sr-only' : ''}>Instalar</span>
       </Button>
-      {open && (
-        <Dialog title="Instalar Inkset" onClose={() => setOpen(false)}>
-          <ol className="space-y-4">
-            {(ios ? IOS_STEPS : MENU_STEPS).map(([Icon, text]) => (
-              <li key={text} className="flex items-center gap-3">
-                <Icon className="size-6 shrink-0 text-wine" /> <span>{text}</span>
-              </li>
-            ))}
-          </ol>
-          {!ios && (
-            <p className="mt-5 text-sm text-ink-soft">
-              Si no aparece, puede que ya esté instalada o que tu navegador no lo permita. Prueba con Chrome o Edge.
-            </p>
-          )}
-          {ios && !userId && (
-            <p className="mt-5 rounded-2xl bg-cream-dark p-4 text-sm">
-              La app instalada no comparte los datos con el navegador: los diseños que ya tengas aquí no aparecerán en
-              ella.{supabase && ' Entra antes en tu cuenta y los tendrás en los dos sitios.'}
-            </p>
-          )}
-        </Dialog>
-      )}
+      <Presence>
+        {open && (
+          <Dialog title="Instalar Inkset" onClose={() => setOpen(false)}>
+            <ol className="space-y-4">
+              {(ios ? IOS_STEPS : MENU_STEPS).map(([Icon, text]) => (
+                <li key={text} className="flex items-center gap-3">
+                  <Icon className="size-6 shrink-0 text-wine" /> <span>{text}</span>
+                </li>
+              ))}
+            </ol>
+            {!ios && (
+              <p className="mt-5 text-sm text-ink-soft">
+                Si no aparece, puede que ya esté instalada o que tu navegador no lo permita. Prueba con Chrome o Edge.
+              </p>
+            )}
+            {ios && !userId && (
+              <p className="mt-5 rounded-card bg-cream-dark p-4 text-sm">
+                La app instalada no comparte los datos con el navegador: los diseños que ya tengas aquí no aparecerán en
+                ella.{supabase && ' Entra antes en tu cuenta y los tendrás en los dos sitios.'}
+              </p>
+            )}
+          </Dialog>
+        )}
+      </Presence>
     </>
   )
 }

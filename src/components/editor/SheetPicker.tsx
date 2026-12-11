@@ -66,7 +66,7 @@ export function SheetPicker({ current, choices, onChange }: Props) {
             <li key={design.id} className="flex items-center gap-3">
               <Thumb blob={thumbnail} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-bold">{name}</span>
+                <span className="block truncate font-semibold">{name}</span>
                 {!fits && <span className="block text-sm text-ink-soft">No cabe en un A4</span>}
               </span>
               {fits && (
@@ -78,7 +78,7 @@ export function SheetPicker({ current, choices, onChange }: Props) {
                   >
                     <Minus />
                   </IconButton>
-                  <output className="w-6 text-center font-bold tabular-nums">{copies}</output>
+                  <output className="w-6 text-center font-semibold tabular-nums">{copies}</output>
                   <IconButton
                     label={`Añadir una copia de ${name}`}
                     disabled={copies === MAX_COPIES}
@@ -93,7 +93,7 @@ export function SheetPicker({ current, choices, onChange }: Props) {
         })}
       </ul>
       {total > 0 && (
-        <div className="flex items-center gap-4 rounded-2xl bg-cream-dark p-3">
+        <div className="flex items-center gap-4 rounded-card bg-cream-dark p-3">
           <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" aria-hidden>
             {sheets.map((s, i) => (
               <svg
@@ -108,7 +108,7 @@ export function SheetPicker({ current, choices, onChange }: Props) {
               </svg>
             ))}
           </div>
-          <p role="status" className="shrink-0 text-right text-sm font-bold">
+          <p role="status" className="shrink-0 text-right text-sm font-semibold">
             {total === 1 ? '1 lámina' : `${total} láminas`}
             <br />
             {sheets.length === 1 ? '1 hoja' : `${sheets.length} hojas`}
@@ -126,7 +126,7 @@ function Thumb({ blob }: { blob: Blob | null }) {
       {url ? (
         <img src={url} alt="" className="size-full object-contain" />
       ) : (
-        <span className="mx-auto block h-full w-8 rounded bg-cream-dark" />
+        <span className="mx-auto block h-full w-8 rounded-inner bg-cream-dark" />
       )}
     </span>
   )

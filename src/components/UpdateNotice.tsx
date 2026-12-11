@@ -24,9 +24,9 @@ export function UpdateNotice() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-line bg-paper p-2 pl-4 shadow-sheet"
+      className="drop-in fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-card bg-paper p-2 pl-4 shadow-float"
     >
-      <p className="flex-1 font-bold">Hay una versión nueva</p>
+      <p className="flex-1 font-semibold">Hay una versión nueva</p>
       <Button variant="ghost" className="px-3!" onClick={() => setNeedRefresh(false)}>
         Luego
       </Button>

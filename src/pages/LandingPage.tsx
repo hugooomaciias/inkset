@@ -5,6 +5,7 @@ import { ChooseArt, DesignArt, HeroArt, PrintArt } from '../components/LandingAr
 import { SourceLink } from '../components/SourceLink'
 import { Button, buttonClass } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
+import { Presence } from '../components/ui/Presence'
 import { supabase } from '../lib/supabase'
 import { continueAsGuest } from '../store/accountStore'
 
@@ -29,14 +30,14 @@ const STEPS = [
 export function LandingPage() {
   const [confirming, setConfirming] = useState(false)
   return (
-    <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+    <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
       <AppHeader />
 
       <main>
         <section className="grid items-center gap-8 py-10 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:py-16">
           <div>
-            <h1 className="text-[2.6rem] leading-[1.08] tracking-tight sm:text-6xl">Dale tu estilo a la trasera de tu Kindle</h1>
-            <p className="mt-5 max-w-[34rem] text-lg text-ink-soft sm:text-xl">
+            <h1 className="text-display">Dale tu estilo a la trasera de tu Kindle</h1>
+            <p className="mt-5 max-w-[34rem] text-lead text-ink-soft">
               Diseña láminas a medida para tu carcasa transparente e imprímelas en casa.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -57,16 +58,16 @@ export function LandingPage() {
           <HeroArt />
         </section>
 
-        <section className="border-t border-line py-12 lg:py-16">
-          <h2 className="text-3xl tracking-tight sm:text-4xl">Cómo funciona</h2>
+        <section className="py-12 lg:py-20">
+          <h2 className="text-large">Cómo funciona</h2>
           <ol className="mt-8 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map(({ art: Art, title, text }, i) => (
               <li key={title}>
                 <Art />
-                <h3 className="mt-5 text-xl">
+                <h3 className="mt-5 text-title">
                   {i + 1}. {title}
                 </h3>
-                <p className="mt-1.5 text-ink-soft">{text}</p>
+                <p className="mt-2 text-ink-soft">{text}</p>
               </li>
             ))}
           </ol>
@@ -75,27 +76,29 @@ export function LandingPage() {
 
       <SourceLink />
 
-      {confirming && (
-        <Dialog title="¿Continuar sin cuenta?" onClose={() => setConfirming(false)}>
-          <p>
-            <strong>Tu progreso no se guardará en ninguna cuenta.</strong> Los diseños se quedan solo en este navegador:
-            si borras sus datos o cambias de dispositivo, los perderás.
-          </p>
-          {supabase && (
-            <p className="mt-3 text-ink-soft">
-              Si accedes más tarde desde aquí, los diseños que hayas hecho pasarán a tu cuenta.
+      <Presence>
+        {confirming && (
+          <Dialog title="¿Continuar sin cuenta?" onClose={() => setConfirming(false)}>
+            <p>
+              <strong>Tu progreso no se guardará en ninguna cuenta.</strong> Los diseños se quedan solo en este
+              navegador: si borras sus datos o cambias de dispositivo, los perderás.
             </p>
-          )}
-          <div className="mt-6 grid gap-2">
             {supabase && (
-              <Link to="/entrar" className={buttonClass('primary')}>
-                Acceder
-              </Link>
+              <p className="mt-3 text-ink-soft">
+                Si accedes más tarde desde aquí, los diseños que hayas hecho pasarán a tu cuenta.
+              </p>
             )}
-            <Button onClick={continueAsGuest}>Continuar sin cuenta</Button>
-          </div>
-        </Dialog>
-      )}
+            <div className="mt-6 grid gap-2">
+              {supabase && (
+                <Link to="/entrar" className={buttonClass('primary')}>
+                  Acceder
+                </Link>
+              )}
+              <Button onClick={continueAsGuest}>Continuar sin cuenta</Button>
+            </div>
+          </Dialog>
+        )}
+      </Presence>
     </div>
   )
 }

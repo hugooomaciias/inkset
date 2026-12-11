@@ -13,12 +13,32 @@ function Cased({ transform, children }: { transform: string; children: ReactNode
         {children}
         <path d="M-10 70 80-10h22L-10 90zM-10 102 115-10h6L-10 108z" fill="#fff" opacity="0.13" />
       </g>
-      <rect x="-4" y="-4" width="134" height="183" rx="13" fill="none" stroke={INK} strokeOpacity="0.35" strokeWidth="1.2" />
+      <rect
+        x="-4"
+        y="-4"
+        width="134"
+        height="183"
+        rx="13"
+        fill="none"
+        stroke={INK}
+        strokeOpacity="0.35"
+        strokeWidth="1.2"
+      />
     </g>
   )
 }
 
-const STARS = [[22, 24, 1.2], [44, 46, 0.8], [30, 70, 1], [104, 76, 1.2], [68, 20, 0.9], [112, 26, 0.8], [16, 98, 0.8], [58, 84, 0.7], [110, 104, 0.9]]
+const STARS = [
+  [22, 24, 1.2],
+  [44, 46, 0.8],
+  [30, 70, 1],
+  [104, 76, 1.2],
+  [68, 20, 0.9],
+  [112, 26, 0.8],
+  [16, 98, 0.8],
+  [58, 84, 0.7],
+  [110, 104, 0.9],
+]
 
 function Night() {
   return (
@@ -29,8 +49,12 @@ function Night() {
       ))}
       <path d="M90 31a17 17 0 1 0 12 27 14 14 0 0 1-12-27z" fill="#fbe7b5" />
       <text textAnchor="middle" fill="#fffaf0" fontFamily="Playfair Display" fontStyle="italic" fontSize="16.5">
-        <tspan x="63" y="112">Un capítulo</tspan>
-        <tspan x="63" y="131">más…</tspan>
+        <tspan x="63" y="112">
+          Un capítulo
+        </tspan>
+        <tspan x="63" y="131">
+          más…
+        </tspan>
       </text>
       <path d="M0 160q32-13 63 0 31-13 63 0v15H0z" fill="#fffaf0" opacity="0.92" />
       <path d="M63 160v15" stroke="#26405a" strokeOpacity="0.4" />
@@ -79,18 +103,34 @@ function Books() {
     <>
       <rect width="126" height="175" fill="#f3d9d0" />
       <text textAnchor="middle" fill={WINE} fontFamily="Abril Fatface" fontSize="15.5">
-        <tspan x="74" y="34">Solo cinco</tspan>
-        <tspan x="74" y="52">minutos</tspan>
+        <tspan x="74" y="34">
+          Solo cinco
+        </tspan>
+        <tspan x="74" y="52">
+          minutos
+        </tspan>
       </text>
       {BOOKS.map(([x, y, width, color]) => (
         <g key={y}>
           <rect x={x} y={y} width={width} height="14" rx="2" fill={color} />
-          <path d={`M${x + 8} ${y}v14M${x + width - 8} ${y}v14`} stroke="#fffaf0" strokeOpacity="0.6" strokeWidth="1.5" />
+          <path
+            d={`M${x + 8} ${y}v14M${x + width - 8} ${y}v14`}
+            stroke="#fffaf0"
+            strokeOpacity="0.6"
+            strokeWidth="1.5"
+          />
         </g>
       ))}
       <path d="M50 79h24v14a7 7 0 0 1-7 7H57a7 7 0 0 1-7-7z" fill="#fffaf0" />
       <path d="M74 83h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#fffaf0" strokeWidth="2.6" />
-      <path d="M58 74q-3-4 0-7M66 74q-3-4 0-7" fill="none" stroke={WINE} strokeOpacity="0.5" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M58 74q-3-4 0-7M66 74q-3-4 0-7"
+        fill="none"
+        stroke={WINE}
+        strokeOpacity="0.5"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </>
   )
 }
@@ -129,12 +169,15 @@ export function HeroArt() {
 }
 
 const STEP_VIEW = '0 0 200 120'
-const STEP_CLASS = 'h-auto w-full rounded-2xl bg-cream-dark'
+const STEP_CLASS = 'h-auto w-full rounded-card bg-cream-dark'
 
 export function ChooseArt() {
   return (
     <svg viewBox={STEP_VIEW} className={STEP_CLASS} aria-hidden>
-      {[[30, 44, 36, 52], [146, 36, 48, 60]].map(([x, y, w, h]) => (
+      {[
+        [30, 44, 36, 52],
+        [146, 36, 48, 60],
+      ].map(([x, y, w, h]) => (
         <rect key={x} x={x - 8} y={y} width={w} height={h} rx="4" fill="#fffaf0" stroke={LINE} strokeWidth="1.5" />
       ))}
       <rect x="74" y="26" width="50" height="70" rx="5" fill="#fffaf0" stroke={WINE} strokeWidth="2.5" />
@@ -145,7 +188,14 @@ export function ChooseArt() {
         126,1 mm
       </text>
       <circle cx="124" cy="96" r="9" fill={WINE} />
-      <path d="m120 96 3 3 5-6" fill="none" stroke="#fffaf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="m120 96 3 3 5-6"
+        fill="none"
+        stroke="#fffaf0"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -156,7 +206,12 @@ export function DesignArt() {
       <rect x="64" y="10" width="72" height="100" rx="6" fill="#f3d9d0" />
       <path d="M100 50c-5-9-19-6-18 5 1 9 12 14 18 20 6-6 17-11 18-20 1-11-13-14-18-5z" fill={WINE} />
       <rect x="77" y="41" width="46" height="39" fill="none" stroke={INK} strokeWidth="1.2" />
-      {[[77, 41], [123, 41], [77, 80], [123, 80]].map(([x, y]) => (
+      {[
+        [77, 41],
+        [123, 41],
+        [77, 80],
+        [123, 80],
+      ].map(([x, y]) => (
         <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill="#fffaf0" stroke={INK} strokeWidth="1.2" />
       ))}
       <text x="100" y="99" textAnchor="middle" fontFamily="Pacifico" fontSize="10" fill={INK}>
@@ -176,7 +231,10 @@ export function PrintArt() {
   return (
     <svg viewBox={STEP_VIEW} className={STEP_CLASS} aria-hidden>
       <rect x="30" y="12" width="140" height="97" fill="#fff" />
-      {[[44, '#5f86a0'], [104, '#d98c8c']].map(([x, color]) => {
+      {[
+        [44, '#5f86a0'],
+        [104, '#d98c8c'],
+      ].map(([x, color]) => {
         const [left, right] = [Number(x), Number(x) + 52]
         return (
           <g key={x}>

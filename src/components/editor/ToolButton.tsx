@@ -12,7 +12,7 @@ export function ToolButton({ icon: Icon, label, active, ...props }: Props) {
     <button
       type="button"
       aria-pressed={active}
-      className={`flex h-14 min-w-13 flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 text-xs font-bold transition-colors disabled:pointer-events-none disabled:opacity-35 ${active ? 'bg-wine text-paper' : 'hover:bg-cream-dark'}`}
+      className={`flex h-14 min-w-13 flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-control px-1.5 text-xs font-medium disabled:pointer-events-none disabled:opacity-35 ${active ? 'bg-wine/12 text-wine' : 'hover:bg-ink/8'}`}
       {...props}
     >
       <Icon className="size-6" />

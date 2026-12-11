@@ -8,6 +8,7 @@ import { requestSync, useAccount } from '../../store/accountStore'
 import { useEditor } from '../../store/editorStore'
 import type { Design } from '../../types/design'
 import { Button } from '../ui/Button'
+import { Presence } from '../ui/Presence'
 import { CutoutDialog } from './CutoutDialog'
 
 interface Props {
@@ -97,7 +98,7 @@ export function StickersPanel({ design, onError }: Props) {
               type="button"
               aria-label={deleting ? 'Borrar sticker' : 'Añadir sticker al diseño'}
               onClick={() => void (deleting ? remove(s) : use(s))}
-              className="relative grid aspect-square w-full place-items-center rounded-xl border border-line bg-white p-1.5 hover:border-wine"
+              className="relative grid aspect-square w-full place-items-center press-soft rounded-control bg-white p-1.5 shadow-card"
             >
               <StickerImage blob={s.blob} />
               {deleting && (
@@ -115,23 +116,25 @@ export function StickersPanel({ design, onError }: Props) {
         multiple
         accept={ACCEPTED_IMAGES}
         className="hidden"
-       
+
         onChange={(e) => {
           const files = [...(e.target.files ?? [])]
           e.target.value = ''
           void upload(files)
         }}
       />
-      {photos.length > 0 && (
-        <CutoutDialog
-          key={photos[0].id}
-          photo={photos[0].blob}
-          keepLabel="Guardar con fondo"
-          useLabel="Guardar sticker"
-          onKeep={() => resolvePhoto(photos[0])}
-          onUse={({ asset }) => resolvePhoto(asset)}
-        />
-      )}
+      <Presence>
+        {photos.length > 0 && (
+          <CutoutDialog
+            key={photos[0].id}
+            photo={photos[0].blob}
+            keepLabel="Guardar con fondo"
+            useLabel="Guardar sticker"
+            onKeep={() => resolvePhoto(photos[0])}
+            onUse={({ asset }) => resolvePhoto(asset)}
+          />
+        )}
+      </Presence>
     </div>
   )
 }

@@ -58,14 +58,14 @@ export function CutoutDialog({ photo, keepLabel, useLabel, onKeep, onUse }: Prop
   return (
     <Dialog title={state.step === 'review' ? '¿Ha quedado bien?' : '¿Quitar el fondo?'} onClose={onKeep}>
       <div className="space-y-4">
-        <div className="checkerboard grid h-64 place-items-center overflow-hidden rounded-2xl border border-line p-3">
+        <div className="checkerboard grid h-64 place-items-center overflow-hidden rounded-card border border-line p-3">
           {url && <img src={url} alt="" className="max-h-58 max-w-full object-contain" />}
         </div>
 
         {state.step === 'ask' && (
           <>
             {state.error ? (
-              <p role="alert" className="font-bold text-wine">
+              <p role="alert" className="font-semibold text-wine">
                 {state.error}
               </p>
             ) : (
@@ -87,7 +87,7 @@ export function CutoutDialog({ photo, keepLabel, useLabel, onKeep, onUse }: Prop
 
         {state.step === 'working' && (
           <>
-            <div role="status" className="flex min-h-12 items-center gap-3 font-bold">
+            <div role="status" className="flex min-h-12 items-center gap-3 font-semibold">
               <Spinner className="size-5 shrink-0 animate-spin" />
               <span className="flex-1">{state.label}</span>
               {state.fraction !== null && <span className="tabular-nums">{Math.round(state.fraction * 100)} %</span>}

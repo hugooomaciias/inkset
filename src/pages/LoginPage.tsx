@@ -54,18 +54,25 @@ export function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-10">
-      <Link to="/" className="-ml-2 inline-flex min-h-11 items-center gap-2 self-start rounded-xl px-2 font-bold">
+    <main className="mx-auto flex min-h-full max-w-lg flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-10">
+      <Link
+        to="/"
+        className="pressable -ml-2 inline-flex min-h-11 items-center gap-2 self-start rounded-control px-2 font-semibold"
+      >
         <ArrowLeft className="size-5" /> Volver
       </Link>
-      <form onSubmit={submit} className="my-auto space-y-5 py-8">
+      <form
+        onSubmit={submit}
+        className="space-y-6 pt-10 sm:my-auto sm:rounded-surface sm:bg-paper sm:p-8 sm:shadow-card"
+      >
         <div>
-          <h1 className="text-4xl">{sent ? 'Mira tu correo' : 'Accede a Inkset'}</h1>
-          <p className="mt-2 text-lg text-ink-soft">
+          <img src="/favicon.svg" alt="" className="mb-5 -ml-1.5 size-14 sm:hidden" />
+          <h1 className="text-large">{sent ? 'Mira tu correo' : 'Accede a Inkset'}</h1>
+          <p className="mt-3 text-lead text-ink-soft">
             {sent ? (
               <>
-                Hemos enviado un código a <strong className="break-words text-ink">{email.trim()}</strong>. Escríbelo aquí
-                o abre el enlace del correo.
+                Hemos enviado un código a <strong className="break-words text-ink">{email.trim()}</strong>. Escríbelo
+                aquí o abre el enlace del correo.
               </>
             ) : (
               'Tus diseños y stickers estarán en todos tus dispositivos. Sin contraseñas: te enviamos un código.'
@@ -74,11 +81,11 @@ export function LoginPage() {
         </div>
 
         {sent ? (
-          <label className="block font-bold">
+          <label className="block font-semibold">
             Código
             <input
               key="code"
-              className="input mt-1 text-center text-2xl! font-normal tracking-[0.3em] tabular-nums"
+              className="input mt-2 text-center text-title! font-normal tracking-[0.3em] tabular-nums"
               inputMode="numeric"
               autoComplete="one-time-code"
               autoFocus
@@ -88,11 +95,11 @@ export function LoginPage() {
             />
           </label>
         ) : (
-          <label className="block font-bold">
+          <label className="block font-semibold">
             Correo electrónico
             <input
               key="email"
-              className="input mt-1 font-normal"
+              className="input mt-2 font-normal"
               type="email"
               autoComplete="email"
               required
@@ -103,7 +110,7 @@ export function LoginPage() {
         )}
 
         {error && (
-          <p role="alert" className="font-bold text-wine">
+          <p role="alert" className="font-semibold text-wine">
             {error}
           </p>
         )}

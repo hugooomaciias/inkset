@@ -8,12 +8,12 @@ export function AppHeader() {
   const { userId, guest } = useAccount()
   const inside = userId !== null || guest
   return (
-    <header className="flex min-h-12 items-center justify-between gap-3">
+    <header className="scroll-edge sticky top-0 z-30 -mx-5 flex items-center justify-between gap-3 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:-mx-8 sm:px-8">
       <Link
         to="/"
         aria-label={userId ? 'Inkset, mis diseños' : 'Inkset, ir a la portada'}
         onClick={leaveGuest}
-        className="-ml-1.5 flex min-h-12 items-center gap-2 rounded-xl pr-2 text-xl font-bold"
+        className="pressable -ml-1.5 flex min-h-12 items-center gap-2 rounded-control pr-2 text-title font-semibold"
       >
         <img src="/favicon.svg" alt="" className="size-10" /> Inkset
       </Link>

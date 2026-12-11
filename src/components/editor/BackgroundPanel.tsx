@@ -40,10 +40,10 @@ export function BackgroundPanel({ design, onPickImage }: { design: Design; onPic
                 key={g.name}
                 type="button"
                 onClick={() => set({ type: 'gradient', from: g.from, to: g.to, angle: g.angle })}
-                className="rounded-xl border border-line bg-paper p-1 text-xs font-bold"
+                className="rounded-control bg-ink/5 p-1 pb-1.5 text-xs font-medium"
               >
                 <span
-                  className="mb-1 block h-12 rounded-lg"
+                  className="mb-1 block h-12 rounded-inner"
                   style={{ background: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})` }}
                 />
                 {g.name}

@@ -1,4 +1,17 @@
-import { ArrowLeft, Check, ImageIcon, Layers, PaintBucket, Printer, Redo, Ruler, Sliders, Sticker, Type, Undo } from '../components/ui/icons'
+import {
+  ArrowLeft,
+  Check,
+  ImageIcon,
+  Layers,
+  PaintBucket,
+  Printer,
+  Redo,
+  Ruler,
+  Sliders,
+  Sticker,
+  Type,
+  Undo,
+} from '../components/ui/icons'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BackgroundPanel } from '../components/editor/BackgroundPanel'
@@ -13,8 +26,10 @@ import { SizePanel } from '../components/editor/SizePanel'
 import { ToolButton } from '../components/editor/ToolButton'
 import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button, IconButton } from '../components/ui/Button'
+import { Presence } from '../components/ui/Presence'
 import { modelName } from '../data/kindleModels'
 import { useAutosave } from '../hooks/useAutosave'
+import { useHeight } from '../hooks/useHeight'
 import { useIsDesktop } from '../hooks/useMediaQuery'
 import { useShortcuts } from '../hooks/useShortcuts'
 import { createImageElement, createTextElement } from '../lib/designFactory'
@@ -65,9 +80,9 @@ export function EditorPage() {
     return (
       <main className="grid h-full place-items-center p-6 text-center">
         <div>
-          <h1 className="mb-2 text-3xl">No encontramos este diseño</h1>
+          <h1 className="mb-2 text-large">No encontramos este diseño</h1>
           <p className="mb-6">Puede que se borrara o que esté guardado en otro dispositivo.</p>
-          <Link to="/" className="font-bold text-wine underline">
+          <Link to="/" className="font-semibold text-wine underline">
             Volver a mis diseños
           </Link>
         </div>
@@ -97,6 +112,8 @@ function Editor() {
 
   const [panel, setPanel] = useState<Panel | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [headerRef, headerHeight] = useHeight()
+  const [toolbarRef, toolbarHeight] = useHeight()
   const [sheetHeight, setSheetHeight] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [cutting, setCutting] = useState<{ el: ImageElement; photo: Blob } | null>(null)
@@ -191,27 +208,32 @@ function Editor() {
     </>
   )
 
+  const sheetOpen = !desktop && panel !== null && (panel !== 'element' || selected !== null)
+
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="flex items-center gap-1 border-b border-line bg-paper px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5">
+    <div className="relative flex h-dvh overflow-hidden">
+      <header
+        ref={headerRef}
+        className="material absolute inset-x-0 top-0 z-30 flex items-center gap-1 px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5"
+      >
         <Link
           to="/"
           aria-label="Volver a mis diseños"
-          className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-cream-dark"
+          className="pressable grid size-11 shrink-0 place-items-center rounded-control hover:bg-ink/8"
         >
           <ArrowLeft className="size-5" />
         </Link>
         <div className="min-w-0 flex-1">
           <input
             aria-label="Nombre del diseño"
-            className="w-full max-w-sm truncate rounded-lg bg-transparent px-1.5 text-base font-bold"
+            className="w-full max-w-sm truncate rounded-inner bg-transparent px-1.5 text-base font-semibold"
             value={design.name}
             maxLength={80}
             onChange={(e) => rename(e.target.value)}
           />
           <p
             role="status"
-            className={`truncate px-1.5 text-xs ${status === 'error' ? 'font-bold text-wine' : 'text-ink-soft'}`}
+            className={`truncate px-1.5 text-xs ${status === 'error' ? 'font-semibold text-wine' : 'text-ink-soft'}`}
           >
             {saveLabel}
             <span className="hidden sm:inline"> · {modelName(design.modelId)}</span>
@@ -228,70 +250,91 @@ function Editor() {
         </Button>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        {desktop && (
-          <aside className="flex w-96 shrink-0 border-r border-line bg-paper">
-            <nav
-              aria-label="Herramientas"
-              className="flex w-20 shrink-0 flex-col gap-1 border-r border-line p-1.5 [&>button]:flex-none"
-            >
-              {tools}
-            </nav>
-            <section aria-label={PANEL_TITLES[leftPanel]} className="min-w-0 flex-1 overflow-y-auto p-5">
-              <h2 className="mb-4 text-xl">{PANEL_TITLES[leftPanel]}</h2>
-              {renderPanel(leftPanel)}
-            </section>
-          </aside>
-        )}
+      {desktop && (
+        <aside className="z-10 flex w-96 shrink-0 bg-paper shadow-card">
+          <nav
+            aria-label="Herramientas"
+            style={{ paddingTop: headerHeight + 6 }}
+            className="flex w-20 shrink-0 flex-col gap-1 overflow-y-auto bg-ink/4 p-1.5 [&>button]:flex-none"
+          >
+            {tools}
+          </nav>
+          <section
+            aria-label={PANEL_TITLES[leftPanel]}
+            style={{ paddingTop: headerHeight + 20 }}
+            className="min-w-0 flex-1 overflow-y-auto p-5"
+          >
+            <h2 className="mb-4 text-title">{PANEL_TITLES[leftPanel]}</h2>
+            {renderPanel(leftPanel)}
+          </section>
+        </aside>
+      )}
 
-        <main className="relative min-w-0 flex-1 overflow-hidden">
-          <EditorCanvas design={design} bottomInset={sheetHeight} onEdit={editElement} />
-          {error && (
-            <div
-              role="alert"
-              className="absolute inset-x-3 top-3 z-20 mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-wine bg-paper p-2 pl-4 shadow-soft"
+      <main className="relative min-w-0 flex-1 overflow-hidden">
+        <EditorCanvas
+          design={design}
+          topInset={headerHeight}
+          bottomInset={desktop ? 0 : toolbarHeight + sheetHeight}
+          zoomBar={!sheetOpen}
+          onEdit={editElement}
+        />
+        {error && (
+          <div
+            role="alert"
+            style={{ top: headerHeight + 12 }}
+            className="drop-in absolute inset-x-3 z-20 mx-auto flex max-w-md items-center gap-2 rounded-card bg-paper p-2 pl-4 shadow-float"
+          >
+            <p className="flex-1 text-sm">{error}</p>
+            <Button variant="ghost" className="px-3!" onClick={() => setError(null)}>
+              Entendido
+            </Button>
+          </div>
+        )}
+        <Presence>
+          {sheetOpen && (
+            <BottomSheet
+              title={PANEL_TITLES[panel]}
+              bottom={toolbarHeight}
+              onClose={() => setPanel(null)}
+              onHeight={setSheetHeight}
             >
-              <p className="flex-1 text-sm">{error}</p>
-              <Button variant="ghost" className="px-3!" onClick={() => setError(null)}>
-                Entendido
-              </Button>
-            </div>
-          )}
-          {!desktop && panel && (panel !== 'element' || selected) && (
-            <BottomSheet title={PANEL_TITLES[panel]} onClose={() => setPanel(null)} onHeight={setSheetHeight}>
               {renderPanel(panel)}
             </BottomSheet>
           )}
-        </main>
+        </Presence>
+      </main>
 
-        {desktop && (
-          <aside className="w-80 shrink-0 overflow-y-auto border-l border-line bg-paper p-5">
-            {selected ? (
-              <>
-                <h2 className="mb-4 text-xl">{selected.type === 'text' ? 'Texto' : 'Imagen'}</h2>
-                <div className="mb-5 grid grid-cols-3 gap-1">
-                  <ElementActions el={selected} design={design} onCutOut={startCutOut} />
-                </div>
-                <ElementPanel key={selected.id} el={selected} />
-              </>
-            ) : (
-              <>
-                <h2 className="mb-2 text-xl">Nada seleccionado</h2>
-                <p className="text-ink-soft">
-                  Pulsa una imagen o un texto del lienzo para cambiarlo. Acerca y aleja con la rueda del ratón, y arrastra
-                  el fondo para moverte.
-                </p>
-              </>
-            )}
-          </aside>
-        )}
-      </div>
+      {desktop && (
+        <aside
+          style={{ paddingTop: headerHeight + 20 }}
+          className="z-10 w-80 shrink-0 overflow-y-auto bg-paper p-5 shadow-card"
+        >
+          {selected ? (
+            <>
+              <h2 className="mb-4 text-title">{selected.type === 'text' ? 'Texto' : 'Imagen'}</h2>
+              <div className="mb-5 grid grid-cols-3 gap-1">
+                <ElementActions el={selected} design={design} onCutOut={startCutOut} />
+              </div>
+              <ElementPanel key={selected.id} el={selected} />
+            </>
+          ) : (
+            <>
+              <h2 className="mb-2 text-title">Nada seleccionado</h2>
+              <p className="text-ink-soft">
+                Pulsa una imagen o un texto del lienzo para cambiarlo. Acerca y aleja con la rueda del ratón, y arrastra
+                el fondo para moverte.
+              </p>
+            </>
+          )}
+        </aside>
+      )}
 
       {!desktop && (
         <nav
           aria-label={selected ? 'Acciones del elemento' : 'Herramientas'}
+          ref={toolbarRef}
           key={selected ? 'element' : 'tools'}
-          className="z-20 flex gap-1 overflow-x-auto border-t border-line bg-paper px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+          className="material absolute inset-x-0 bottom-0 z-20 flex gap-1 overflow-x-auto [scrollbar-width:none] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
         >
           {selected ? (
             <>
@@ -321,16 +364,18 @@ function Editor() {
           void onFiles(files)
         }}
       />
-      {cutting && (
-        <CutoutDialog
-          photo={cutting.photo}
-          keepLabel="Dejarla como está"
-          useLabel="Usar sin fondo"
-          onKeep={() => setCutting(null)}
-          onUse={(cutout) => void applyCutOut(cutting.el, cutout)}
-        />
-      )}
-      {exporting && <ExportDialog design={design} onClose={() => setExporting(false)} />}
+      <Presence>
+        {cutting && (
+          <CutoutDialog
+            photo={cutting.photo}
+            keepLabel="Dejarla como está"
+            useLabel="Usar sin fondo"
+            onKeep={() => setCutting(null)}
+            onUse={(cutout) => void applyCutOut(cutting.el, cutout)}
+          />
+        )}
+      </Presence>
+      <Presence>{exporting && <ExportDialog design={design} onClose={() => setExporting(false)} />}</Presence>
     </div>
   )
 }

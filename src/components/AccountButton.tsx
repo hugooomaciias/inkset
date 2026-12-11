@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { requestSync, signOut, useAccount, type SyncState } from '../store/accountStore'
 import { Button, buttonClass } from './ui/Button'
 import { Dialog } from './ui/Dialog'
+import { Presence } from './ui/Presence'
 
 const SYNC: Record<SyncState, { icon: typeof Cloud; label: string }> = {
   idle: { icon: Cloud, label: 'Todo está guardado en tu cuenta.' },
@@ -48,30 +49,32 @@ export function AccountButton() {
         <Icon className={sync === 'syncing' ? 'animate-spin' : sync === 'idle' ? '' : 'text-wine'} />
         <User />
       </Button>
-      {open && (
-        <Dialog title="Tu cuenta" onClose={() => setOpen(false)}>
-          <p className="font-bold break-words">{email}</p>
-          <p role="status" className="mt-1 mb-5 text-ink-soft">
-            {label}
-          </p>
-          <div className="grid gap-2">
-            <Button disabled={sync === 'syncing'} onClick={() => requestSync()}>
-              <Refresh /> Sincronizar ahora
-            </Button>
-            <Button disabled={leaving} onClick={() => void leave()}>
-              {leaving ? <Spinner className="animate-spin" /> : <LogOut />} Cerrar sesión
-            </Button>
-          </div>
-          {error && (
-            <p role="alert" className="mt-3 font-bold text-wine">
-              {error}
+      <Presence>
+        {open && (
+          <Dialog title="Tu cuenta" onClose={() => setOpen(false)}>
+            <p className="font-semibold break-words">{email}</p>
+            <p role="status" className="mt-1 mb-5 text-ink-soft">
+              {label}
             </p>
-          )}
-          <p className="mt-4 text-sm text-ink-soft">
-            Al cerrar la sesión, tus diseños dejan de verse en este dispositivo. Vuelven al entrar otra vez.
-          </p>
-        </Dialog>
-      )}
+            <div className="grid gap-2">
+              <Button disabled={sync === 'syncing'} onClick={() => requestSync()}>
+                <Refresh /> Sincronizar ahora
+              </Button>
+              <Button disabled={leaving} onClick={() => void leave()}>
+                {leaving ? <Spinner className="animate-spin" /> : <LogOut />} Cerrar sesión
+              </Button>
+            </div>
+            {error && (
+              <p role="alert" className="mt-3 font-semibold text-wine">
+                {error}
+              </p>
+            )}
+            <p className="mt-4 text-sm text-ink-soft">
+              Al cerrar la sesión, tus diseños dejan de verse en este dispositivo. Vuelven al entrar otra vez.
+            </p>
+          </Dialog>
+        )}
+      </Presence>
     </>
   )
 }
