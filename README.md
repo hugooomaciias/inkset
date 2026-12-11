@@ -82,8 +82,12 @@ usa portadas, logotipos, ilustraciones ni citas de los libros. Para añadir una 
 
 ## Quitar el fondo de una foto
 
-Al subir una foto en «Stickers», la app ofrece quitarle el fondo. Se coloca en el diseño y queda en «Mis stickers». También se puede hacer con una imagen
-ya colocada, con «Sin fondo».
+Al subir una foto en «Stickers», la app pregunta cómo se quiere:
+
+- **Sticker**: le quita el fondo y le pone un borde blanco. Se coloca en el diseño y queda en «Mis stickers».
+- **Imagen**: se coloca en el diseño tal cual.
+
+A una imagen ya colocada se le puede quitar solo el fondo, con «Sin fondo».
 
 - Se hace en el propio dispositivo: la foto no se envía a ningún servidor.
 - La primera vez se descargan unos 60 MB desde `staticimgly.com`. Después queda guardado y funciona sin

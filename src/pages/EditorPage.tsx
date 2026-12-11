@@ -353,8 +353,6 @@ function Editor() {
         {cutting && (
           <CutoutDialog
             photo={cutting.photo}
-            keepLabel="Dejarla como está"
-            useLabel="Usar sin fondo"
             onKeep={() => setCutting(null)}
             onUse={(cutout) => void applyCutOut(cutting.el, cutout)}
           />

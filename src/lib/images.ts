@@ -8,7 +8,7 @@ export const ACCEPTED_IMAGES = 'image/png,image/jpeg,image/webp'
 
 const cache = new Map<string, Promise<HTMLImageElement>>()
 
-function decode(blob: Blob): Promise<HTMLImageElement> {
+export function decode(blob: Blob): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)

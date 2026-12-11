@@ -9,7 +9,7 @@ import { useEditor } from '../../store/editorStore'
 import type { Design } from '../../types/design'
 import { Button } from '../ui/Button'
 import { Presence } from '../ui/Presence'
-import { CutoutDialog } from './CutoutDialog'
+import { StickerDialog } from './StickerDialog'
 
 /** Los dibujos de las plantillas pesan bastante: solo se cargan al abrir este panel. */
 const CatalogStickers = lazy(() => import('./CatalogStickers'))
@@ -25,8 +25,8 @@ export function StickersPanel({ design, onError }: Props) {
   const addElement = useEditor((s) => s.addElement)
   const [stickers, setStickers] = useState<Sticker[] | null>(null)
   const [removing, setRemoving] = useState(false)
-  /** Fotos con fondo recién subidas: se pregunta por cada una antes de guardarla. */
-  const [photos, setPhotos] = useState<Asset[]>([])
+  /** Fotos recién subidas: se pregunta por cada una si se quiere como sticker o como imagen. */
+  const [photos, setPhotos] = useState<{ asset: Asset; transparent: boolean }[]>([])
   const input = useRef<HTMLInputElement>(null)
 
   const reload = useCallback(() => listStickers(userId).then(setStickers, () => setStickers([])), [userId])
@@ -37,8 +37,8 @@ export function StickersPanel({ design, onError }: Props) {
     for (const file of files) {
       try {
         const asset = await prepareImage(file)
-        if (await hasTransparency(asset.blob)) await keep(asset)
-        else setPhotos((p) => [...p, asset])
+        const transparent = await hasTransparency(asset.blob)
+        setPhotos((p) => [...p, { asset, transparent }])
       } catch {
         onError(`No se ha podido añadir «${file.name}». Prueba con una imagen PNG, JPG o WebP.`)
       }
@@ -51,16 +51,7 @@ export function StickersPanel({ design, onError }: Props) {
     requestSync()
   }
 
-  /** Lo que se sube queda en la biblioteca y, además, en el diseño. */
-  const keep = async (asset: Asset) => {
-    await save(asset)
-    await use(asset)
-  }
-
-  const resolvePhoto = (asset: Asset) => {
-    setPhotos((p) => p.slice(1))
-    keep(asset).catch(() => onError('No se ha podido guardar el sticker.'))
-  }
+  const nextPhoto = () => setPhotos((p) => p.slice(1))
 
   const use = async ({ id, blob, width, height }: Asset) => {
     try {
@@ -70,7 +61,7 @@ export function StickersPanel({ design, onError }: Props) {
       if (useEditor.getState().design?.id !== design.id) return
       addElement(createImageElement(design.size, { id, width, height }))
     } catch {
-      onError('No se ha podido añadir el sticker.')
+      onError('No se ha podido añadir al diseño.')
     }
   }
 
@@ -110,7 +101,7 @@ export function StickersPanel({ design, onError }: Props) {
                   type="button"
                   aria-label={deleting ? 'Borrar sticker' : 'Añadir sticker al diseño'}
                   onClick={() => void (deleting ? remove(s) : use(s))}
-                  className="relative grid aspect-square w-full place-items-center press-soft rounded-control bg-white p-1.5 shadow-card"
+                  className="relative grid aspect-square w-full place-items-center press-soft rounded-control bg-cream-dark p-1.5"
                 >
                   <StickerImage blob={s.blob} />
                   {deleting && (
@@ -138,13 +129,21 @@ export function StickersPanel({ design, onError }: Props) {
       />
       <Presence>
         {photos.length > 0 && (
-          <CutoutDialog
-            key={photos[0].id}
-            photo={photos[0].blob}
-            keepLabel="Usar con fondo"
-            useLabel="Usar sin fondo"
-            onKeep={() => resolvePhoto(photos[0])}
-            onUse={({ asset }) => resolvePhoto(asset)}
+          <StickerDialog
+            key={photos[0].asset.id}
+            photo={photos[0].asset.blob}
+            transparent={photos[0].transparent}
+            onSticker={(asset) => {
+              nextPhoto()
+              save(asset)
+                .then(() => use(asset))
+                .catch(() => onError('No se ha podido guardar el sticker.'))
+            }}
+            onImage={() => {
+              nextPhoto()
+              void use(photos[0].asset)
+            }}
+            onClose={nextPhoto}
           />
         )}
       </Presence>
