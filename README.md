@@ -110,7 +110,7 @@ Están en [`src/data/kindleModels.ts`](src/data/kindleModels.ts). El insert mide
 dispositivo en ancho y en alto (`INSERT_CLEARANCE_MM`).
 
 **El radio de las esquinas es una estimación**, porque Amazon no lo publica. Conviene medir la carcasa
-y corregirlo en ese archivo, o en cada diseño desde «Tamaño».
+y corregirlo en ese archivo, o en cada diseño desde «Exportar → Cambiar el tamaño».
 
 ## Imprimir
 

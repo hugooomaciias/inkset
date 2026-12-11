@@ -4,7 +4,8 @@ import { degrees, formatMm, mmToPt, normalizeAngle, percent, ptToMm } from '../.
 import { useEditor, type ElementPatch } from '../../store/editorStore'
 import type { DesignElement, TextElement } from '../../types/design'
 import { Button, IconButton } from '../ui/Button'
-import { ColorPicker, Field, Segmented, Slider } from '../ui/fields'
+import { Field, Segmented, Slider } from '../ui/fields'
+import { ColorPicker } from './ColorPicker'
 
 type Update = (patch: ElementPatch, coalesceKey?: string) => void
 

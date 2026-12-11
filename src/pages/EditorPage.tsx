@@ -3,9 +3,9 @@ import {
   Check,
   Layers,
   PaintBucket,
+  Palette,
   Printer,
   Redo,
-  Ruler,
   Sliders,
   Sticker,
   Type,
@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BackgroundPanel } from '../components/editor/BackgroundPanel'
+import { ColorsPanel } from '../components/editor/ColorsPanel'
 import { CutoutDialog } from '../components/editor/CutoutDialog'
 import { EditorCanvas } from '../components/editor/EditorCanvas'
 import { ElementActions } from '../components/editor/ElementActions'
@@ -40,12 +41,14 @@ import { useAccount } from '../store/accountStore'
 import { useEditor, useSelectedElement } from '../store/editorStore'
 import type { ImageElement } from '../types/design'
 
-type Panel = 'background' | 'stickers' | 'layers' | 'size' | 'element'
+/** A «size» se llega desde la cabecera o al exportar: se elige al crear el diseño y apenas se toca. */
+type Panel = 'background' | 'stickers' | 'layers' | 'colors' | 'size' | 'element'
 
 const PANEL_TITLES: Record<Panel, string> = {
   background: 'Fondo',
   stickers: 'Stickers',
   layers: 'Capas',
+  colors: 'Colores',
   size: 'Tamaño',
   element: 'Editar',
 }
@@ -166,6 +169,7 @@ function Editor() {
     if (p === 'background') return <BackgroundPanel design={design} onPickImage={() => fileInput.current!.click()} />
     if (p === 'stickers') return <StickersPanel design={design} onError={setError} />
     if (p === 'layers') return <LayersPanel design={design} />
+    if (p === 'colors') return <ColorsPanel design={design} />
     if (p === 'size') return <SizePanel design={design} />
     return selected && <ElementPanel key={selected.id} el={selected} />
   }
@@ -189,7 +193,7 @@ function Editor() {
       />
       <ToolButton icon={Type} label="Texto" onClick={addText} />
       <ToolButton icon={Layers} label="Capas" active={activePanel === 'layers'} onClick={() => toggle('layers')} />
-      <ToolButton icon={Ruler} label="Tamaño" active={activePanel === 'size'} onClick={() => toggle('size')} />
+      <ToolButton icon={Palette} label="Colores" active={activePanel === 'colors'} onClick={() => toggle('colors')} />
     </>
   )
 
@@ -216,13 +220,20 @@ function Editor() {
             maxLength={80}
             onChange={(e) => rename(e.target.value)}
           />
-          <p
-            role="status"
-            className={`truncate px-1.5 text-xs ${status === 'error' ? 'font-semibold text-wine' : 'text-ink-soft'}`}
-          >
-            {saveLabel}
-            <span className="hidden sm:inline"> · {modelName(design.modelId)}</span>
-          </p>
+          <div className="flex gap-1 truncate px-1.5 text-xs text-ink-soft">
+            <p role="status" className={`truncate ${status === 'error' ? 'font-semibold text-wine' : ''}`}>
+              {saveLabel}
+            </p>
+            <span className="hidden sm:inline">·</span>
+            <button
+              type="button"
+              title="Cambiar el tamaño"
+              className="hidden rounded-inner underline-offset-2 hover:underline sm:inline"
+              onClick={() => setPanel('size')}
+            >
+              {modelName(design.modelId)}
+            </button>
+          </div>
         </div>
         <IconButton label="Deshacer" disabled={!canUndo} onClick={undo}>
           <Undo />
@@ -358,7 +369,18 @@ function Editor() {
           />
         )}
       </Presence>
-      <Presence>{exporting && <ExportDialog design={design} onClose={() => setExporting(false)} />}</Presence>
+      <Presence>
+        {exporting && (
+          <ExportDialog
+            design={design}
+            onClose={() => setExporting(false)}
+            onResize={() => {
+              setExporting(false)
+              setPanel('size')
+            }}
+          />
+        )}
+      </Presence>
     </div>
   )
 }

@@ -1,5 +1,4 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
-import { SWATCHES } from '../../data/palettes'
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -78,48 +77,5 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
         </button>
       ))}
     </div>
-  )
-}
-
-interface ColorPickerProps {
-  label: string
-  value: string
-  onChange: (color: string) => void
-  /** Solo el selector del sistema, sin muestras. */
-  compact?: boolean
-}
-
-export function ColorPicker({ label, value, onChange, compact }: ColorPickerProps) {
-  const custom = (
-    <label className="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-control bg-ink/5 px-3 text-sm font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-wine">
-      <span className="size-6 rounded-full border border-ink/20" style={{ background: value }} />
-      {compact ? label : 'Otro color'}
-      <input
-        type="color"
-        aria-label={label}
-        className="absolute inset-0 size-full cursor-pointer opacity-0"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </label>
-  )
-  if (compact) return custom
-  return (
-    <Field label={label}>
-      <div className="mb-3 grid grid-cols-6 gap-2 sm:grid-cols-9 lg:grid-cols-5">
-        {SWATCHES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-label={`Color ${c}`}
-            aria-pressed={c === value}
-            onClick={() => onChange(c)}
-            style={{ background: c }}
-            className={`mx-auto size-11 rounded-full border border-ink/15 lg:size-10 ${c === value ? 'ring-2 ring-wine ring-offset-2 ring-offset-paper' : ''}`}
-          />
-        ))}
-      </div>
-      {custom}
-    </Field>
   )
 }

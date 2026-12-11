@@ -97,6 +97,8 @@ export interface Design {
   modelId: string
   /** La plantilla de la que salió, para ofrecer sus stickers. */
   templateId?: string
+  /** Los colores creados para este diseño, para reutilizarlos. */
+  colors?: string[]
   size: InsertSize
   background: Background
   /** De abajo a arriba: el último elemento es el que queda encima. */

@@ -5,8 +5,9 @@ import { degrees, formatMm, normalizeAngle, percent } from '../../lib/units'
 import { useEditor } from '../../store/editorStore'
 import type { PatternBackground } from '../../types/design'
 import { Button } from '../ui/Button'
-import { ColorPicker, Field, Segmented, Slider } from '../ui/fields'
+import { Field, Segmented, Slider } from '../ui/fields'
 import { Shuffle } from '../ui/icons'
+import { ColorPicker } from './ColorPicker'
 
 const SELECTED = 'ring-2 ring-wine ring-offset-2 ring-offset-paper'
 /** Trozo de lámina que se ve en cada muestra. */
@@ -68,7 +69,7 @@ export function PatternFields({ bg }: { bg: PatternBackground }) {
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-flow-row-dense grid-cols-2 gap-2">
           <ColorPicker compact label="Fondo" value={bg.back} onChange={(back) => change({ back }, 'bg-back')} />
           <ColorPicker
             compact

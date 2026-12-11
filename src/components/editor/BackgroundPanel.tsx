@@ -5,7 +5,8 @@ import { degrees, percent } from '../../lib/units'
 import { useEditor } from '../../store/editorStore'
 import type { Background, Design } from '../../types/design'
 import { Button } from '../ui/Button'
-import { ColorPicker, Slider } from '../ui/fields'
+import { Slider } from '../ui/fields'
+import { ColorPicker } from './ColorPicker'
 import { PatternFields } from './PatternFields'
 
 const TYPES: { value: Background['type']; label: string }[] = [
@@ -65,7 +66,7 @@ export function BackgroundPanel({ design, onPickImage }: { design: Design; onPic
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-flow-row-dense grid-cols-2 gap-2">
             <ColorPicker compact label="Desde" value={bg.from} onChange={(from) => set({ ...bg, from }, 'bg-from')} />
             <ColorPicker compact label="Hasta" value={bg.to} onChange={(to) => set({ ...bg, to }, 'bg-to')} />
           </div>

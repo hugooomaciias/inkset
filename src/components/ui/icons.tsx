@@ -12,6 +12,7 @@ import {
   CloudAlertIcon,
   CloudIcon,
   CloudOffIcon,
+  ColorPickerIcon,
   Copy01Icon,
   Delete02Icon,
   Download01Icon,
@@ -26,6 +27,7 @@ import {
   MaximizeScreenIcon,
   MinusSignIcon,
   MoreVerticalIcon,
+  PaintBoardIcon,
   PaintBucketIcon,
   PencilEdit02Icon,
   PlusSignIcon,
@@ -72,6 +74,7 @@ export const CloudAlert = icon(CloudAlertIcon)
 export const CloudOff = icon(CloudOffIcon)
 export const Copy = icon(Copy01Icon)
 export const Download = icon(Download01Icon)
+export const Eyedropper = icon(ColorPickerIcon)
 export const FitScreen = icon(MaximizeScreenIcon)
 export const FlipX = icon(FlipHorizontalIcon)
 export const FlipY = icon(FlipVerticalIcon)
@@ -85,6 +88,7 @@ export const Mail = icon(Mail01Icon)
 export const Minus = icon(MinusSignIcon)
 export const MoreVertical = icon(MoreVerticalIcon)
 export const PaintBucket = icon(PaintBucketIcon)
+export const Palette = icon(PaintBoardIcon)
 export const Pencil = icon(PencilEdit02Icon)
 export const Plus = icon(PlusSignIcon)
 export const PlusSquare = icon(PlusSignSquareIcon)

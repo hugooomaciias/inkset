@@ -13,7 +13,14 @@ type Format = 'pdf' | 'a4' | 'png'
 
 const PREPARE_DELAY_MS = 250
 
-export function ExportDialog({ design, onClose }: { design: Design; onClose: () => void }) {
+interface Props {
+  design: Design
+  onClose: () => void
+  /** Solo desde el editor, que es donde se puede cambiar. */
+  onResize?: () => void
+}
+
+export function ExportDialog({ design, onClose, onResize }: Props) {
   const [format, setFormat] = useState<Format>('pdf')
   const [cutLine, setCutLine] = useState(true)
   const [choices, setChoices] = useState<SheetChoice[]>(() => defaultChoice(design))
@@ -88,6 +95,11 @@ export function ExportDialog({ design, onClose }: { design: Design; onClose: () 
               {format === 'a4' ? `«${design.name}»` : 'el insert'} con una regla, debe dar {formatMm(widthMm)} ×{' '}
               {formatMm(heightMm)} mm.
             </p>
+            {onResize && (
+              <button type="button" className="min-h-11 text-sm font-semibold text-wine underline" onClick={onResize}>
+                Cambiar el tamaño
+              </button>
+            )}
           </div>
         </div>
         {error && (

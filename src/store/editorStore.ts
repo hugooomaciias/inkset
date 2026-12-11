@@ -5,6 +5,7 @@ import type { Background, Design, DesignElement, ImageElement, InsertSize, TextE
 const MAX_HISTORY = 100
 /** Los cambios seguidos del mismo control (un deslizador, escribir…) cuentan como uno al deshacer. */
 const COALESCE_MS = 800
+const MAX_COLORS = 40
 
 export type ElementPatch = Partial<Omit<ImageElement, 'type' | 'id'>> & Partial<Omit<TextElement, 'type' | 'id'>>
 export type LayerMove = 'up' | 'down' | 'top' | 'bottom'
@@ -25,6 +26,9 @@ interface EditorState {
   duplicateElement: (id: string) => void
   removeElement: (id: string) => void
   moveLayer: (id: string, move: LayerMove) => void
+  /** Guarda un color del usuario; si se estaba retocando, en el lugar del anterior. No se deshace. */
+  keepColor: (color: string | null, replaces: string | null) => void
+  removeColor: (color: string) => void
   undo: () => void
   redo: () => void
 }
@@ -52,7 +56,8 @@ export const useEditor = create<EditorState>((set, get) => {
     lastKey = undefined
     const to = from === 'past' ? 'future' : 'past'
     set({
-      design: target,
+      // Los colores guardados no forman parte del historial.
+      design: { ...target, colors: state.design.colors },
       [from]: state[from].slice(0, -1),
       [to]: [...state[to], state.design],
       selectedId: target.elements.some((e) => e.id === state.selectedId) ? state.selectedId : null,
@@ -119,10 +124,19 @@ export const useEditor = create<EditorState>((set, get) => {
         elements.splice(to, 0, ...elements.splice(i, 1))
         return { ...d, elements }
       }),
+    keepColor: (color, replaces) => {
+      const { design } = get()
+      if (!design) return
+      const colors = (design.colors ?? []).filter((c) => c !== replaces && c !== color)
+      set({ design: { ...design, colors: (color ? [...colors, color] : colors).slice(-MAX_COLORS) } })
+    },
+    removeColor: (color) => {
+      const { design } = get()
+      if (design) set({ design: { ...design, colors: design.colors?.filter((c) => c !== color) } })
+    },
     undo: () => travel('past'),
     redo: () => travel('future'),
   }
 })
 
-export const useSelectedElement = () =>
-  useEditor((s) => s.design?.elements.find((e) => e.id === s.selectedId) ?? null)
+export const useSelectedElement = () => useEditor((s) => s.design?.elements.find((e) => e.id === s.selectedId) ?? null)

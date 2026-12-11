@@ -28,6 +28,19 @@ describe('editor', () => {
     s().open(base)
   })
 
+  it('guarda los colores creados y no los pierde al deshacer', () => {
+    s().setBackground({ type: 'color', color: '#111111' })
+    s().keepColor('#111111', null)
+    s().keepColor('#222222', '#111111')
+    s().keepColor('#333333', null)
+    s().undo()
+    expect(s().design!.background).toEqual(base.background)
+    expect(s().design!.colors).toEqual(['#222222', '#333333'])
+    s().removeColor('#222222')
+    s().redo()
+    expect(s().design!.colors).toEqual(['#333333'])
+  })
+
   it('deshace y rehace, y un cambio nuevo descarta lo rehacible', () => {
     const a = add()
     s().undo()
