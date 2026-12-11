@@ -26,6 +26,7 @@
     "@fontsource/playfair-display": "^5.3.1",
     "@fontsource/quicksand": "^5.3.1",
     "@fontsource/special-elite": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
     "idb": "^8.0.4",
     "konva": "^10.14.0",
     "lucide-react": "^1.90.0",
@@ -37,10 +38,13 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "fake-indexeddb": "^6.2.9",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
