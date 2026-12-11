@@ -58,7 +58,7 @@ export function HomePage() {
   }
 
   return (
-    <main className="mx-auto min-h-full max-w-5xl px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-16">
+    <main className="mx-auto flex min-h-full max-w-5xl flex-col px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl sm:text-5xl">Inkset</h1>
@@ -120,6 +120,18 @@ export function HomePage() {
           </ul>
         </section>
       )}
+
+      {/* La licencia AGPL obliga a ofrecer el código a quien use la app. */}
+      <footer className="mt-auto pt-12 text-center text-sm text-ink-soft">
+        <a
+          href="https://github.com/hugooomaciias/inkset"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-block p-3 underline underline-offset-4 hover:text-ink"
+        >
+          Código fuente
+        </a>
+      </footer>
 
       {choosing && (
         <Dialog title="¿Para qué Kindle?" onClose={() => setChoosing(false)}>
