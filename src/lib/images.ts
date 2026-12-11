@@ -1,5 +1,5 @@
 import { newId } from './id'
-import { getAsset, putAsset, type Asset } from './localDb'
+import { getAsset, putAsset, putSticker, type Asset } from './localDb'
 
 /** Suficiente para cubrir el insert más grande (Scribe) a 300 ppp sin agotar la memoria de un móvil. */
 const MAX_SIDE_PX = 3000
@@ -20,13 +20,21 @@ function decode(blob: Blob): Promise<HTMLImageElement> {
   })
 }
 
+/** Busca en la cuenta una imagen que no esté en este dispositivo. La instala accountStore. */
+let fetchMissing: ((id: string) => Promise<Asset>) | null = null
+export const setAssetFetcher = (fn: typeof fetchMissing) => {
+  fetchMissing = fn
+}
+
 export function loadAssetImage(assetId: string): Promise<HTMLImageElement> {
   let p = cache.get(assetId)
   if (!p) {
-    p = getAsset(assetId).then((a) => {
-      if (!a) throw new Error('La imagen ya no está en este dispositivo')
-      return decode(a.blob)
-    })
+    p = getAsset(assetId)
+      .then((local) => local ?? fetchMissing?.(assetId))
+      .then((asset) => {
+        if (!asset) throw new Error('La imagen ya no está en este dispositivo')
+        return decode(asset.blob)
+      })
     p.catch(() => cache.delete(assetId))
     cache.set(assetId, p)
   }
@@ -45,8 +53,26 @@ export function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: 
   )
 }
 
-/** Guarda una imagen subida, reduciéndola si es más grande de lo que se puede llegar a imprimir. */
+export async function measureImage(blob: Blob) {
+  const img = await decode(blob)
+  URL.revokeObjectURL(img.src)
+  return { width: img.naturalWidth, height: img.naturalHeight }
+}
+
+/** Guarda en el dispositivo una imagen para usarla en un diseño. */
 export async function importImage(file: File): Promise<Asset> {
+  const asset = await prepareImage(file)
+  await putAsset(asset)
+  return asset
+}
+
+/** Añade una imagen a la biblioteca de stickers. */
+export async function importSticker(file: File, userId: string | null) {
+  await putSticker({ ...(await prepareImage(file)), userId, synced: false, deleted: false })
+}
+
+/** Reduce la imagen si es más grande de lo que se puede llegar a imprimir. */
+async function prepareImage(file: File): Promise<Asset> {
   const img = await decode(file)
   let blob: Blob = file
   let { naturalWidth: width, naturalHeight: height } = img
@@ -65,7 +91,5 @@ export async function importImage(file: File): Promise<Asset> {
     canvas.width = canvas.height = 0
   }
   URL.revokeObjectURL(img.src)
-  const asset: Asset = { id: newId(), blob, width, height, createdAt: Date.now() }
-  await putAsset(asset)
-  return asset
+  return { id: newId(), blob, width, height, createdAt: Date.now() }
 }

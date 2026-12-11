@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { renderThumbnail } from '../lib/export/png'
-import { getDesign, putDesign } from '../lib/localDb'
+import { patchDesignRecord } from '../lib/localDb'
+import { requestSync } from '../store/accountStore'
 import { useEditor } from '../store/editorStore'
 import type { Design } from '../types/design'
 
 const DELAY_MS = 700
+/** Se sube a la cuenta cuando se deja de tocar el diseño un momento. */
+const SYNC_DELAY_MS = 3000
 
 export type SaveStatus = 'saved' | 'saving' | 'error'
 
@@ -23,10 +26,12 @@ export function useAutosave(): SaveStatus {
       pending = null
       try {
         // Primero el diseño, que es lo importante; la miniatura tarda más.
-        await putDesign(design, (await getDesign(design.id))?.thumbnail ?? null)
+        await patchDesignRecord(design.id, { design })
+        requestSync(SYNC_DELAY_MS)
         if (!pending) setStatus('saved')
         const thumbnail = await renderThumbnail(design).catch(() => null)
-        if (thumbnail && !pending) await putDesign(design, thumbnail)
+        if (thumbnail && !pending) await patchDesignRecord(design.id, { thumbnail })
+        if (!pending) requestSync(SYNC_DELAY_MS)
       } catch {
         setStatus('error')
       }
