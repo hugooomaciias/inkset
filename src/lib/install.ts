@@ -12,7 +12,13 @@ export const isStandalone = () =>
 export const isIos = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
-export const useInstallPrompt = create<{ event: InstallPromptEvent | null }>(() => ({ event: null }))
+/** La versión de desarrollo y las páginas sin HTTPS no se pueden instalar. */
+export const canInstall = () => import.meta.env.PROD && window.isSecureContext && !isStandalone()
+
+export const useInstallPrompt = create<{ event: InstallPromptEvent | null; installed: boolean }>(() => ({
+  event: null,
+  installed: false,
+}))
 
 /** Hay que escucharlo desde el principio: el aviso solo llega una vez. */
 export function listenForInstallPrompt() {
@@ -20,5 +26,5 @@ export function listenForInstallPrompt() {
     e.preventDefault()
     useInstallPrompt.setState({ event: e as InstallPromptEvent })
   })
-  window.addEventListener('appinstalled', () => useInstallPrompt.setState({ event: null }))
+  window.addEventListener('appinstalled', () => useInstallPrompt.setState({ event: null, installed: true }))
 }

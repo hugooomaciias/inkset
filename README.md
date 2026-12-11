@@ -44,7 +44,8 @@ la app y usarla sin conexión solo se puede probar en el móvil con la versión 
 
 Abre la dirección de Vercel en el móvil:
 
-- **Android (Chrome):** pulsa «Instalar» en la pantalla principal.
+- **Android y ordenador (Chrome, Edge o Brave):** pulsa «Instalar» en la pantalla principal. Si el navegador no
+  abre su propio aviso, la app explica cómo hacerlo desde el menú.
 - **iPhone y iPad (Safari):** «Compartir» → «Añadir a pantalla de inicio».
 
 En iOS la app instalada no comparte los datos con Safari. Para no perder de vista los diseños que ya
