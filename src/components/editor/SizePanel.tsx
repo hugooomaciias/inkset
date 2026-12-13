@@ -1,8 +1,9 @@
-import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS } from '../../data/kindleModels'
+import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS, SOURCE_LABELS } from '../../data/kindleModels'
 import { formatMm } from '../../lib/units'
 import { useEditor } from '../../store/editorStore'
 import type { Design } from '../../types/design'
 import { Field } from '../ui/fields'
+import { FindMyKindle } from '../FindMyKindle'
 import { SizeFields } from './SizeFields'
 
 export function SizePanel({ design }: { design: Design }) {
@@ -26,9 +27,13 @@ export function SizePanel({ design }: { design: Design }) {
               <span className="block text-sm text-ink-soft">
                 {formatMm(size.widthMm)} × {formatMm(size.heightMm)} mm
               </span>
+              {SOURCE_LABELS[m.source] && (
+                <span className="mt-1 block text-xs font-semibold text-wine">{SOURCE_LABELS[m.source]}</span>
+              )}
             </button>
           )
         })}
+        <FindMyKindle />
       </div>
       <Field label="Ajustar las medidas (mm)">
         <SizeFields

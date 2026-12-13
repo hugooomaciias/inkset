@@ -3,6 +3,8 @@
  * Para añadir uno, búscalo en https://hugeicons.com/icons y expórtalo aquí.
  */
 import {
+  HelpCircleIcon,
+  LinkSquare02Icon,
   ArrowDown02Icon,
   ArrowDownToLineIcon,
   ArrowLeft02Icon,
@@ -75,6 +77,8 @@ export const CloudOff = icon(CloudOffIcon)
 export const Copy = icon(Copy01Icon)
 export const Download = icon(Download01Icon)
 export const Eyedropper = icon(ColorPickerIcon)
+export const Help = icon(HelpCircleIcon)
+export const OpenLink = icon(LinkSquare02Icon)
 export const FitScreen = icon(MaximizeScreenIcon)
 export const FlipX = icon(FlipHorizontalIcon)
 export const FlipY = icon(FlipVerticalIcon)

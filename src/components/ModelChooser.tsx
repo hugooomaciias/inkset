@@ -1,9 +1,17 @@
 import { useState } from 'react'
-import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS } from '../data/kindleModels'
+import {
+  CUSTOM_MODEL_ID,
+  DEFAULT_MODEL_ID,
+  insertSizeFor,
+  KINDLE_MODELS,
+  modelById,
+  SOURCE_LABELS,
+} from '../data/kindleModels'
 import type { KindleChoice } from '../lib/profile'
 import { formatMm } from '../lib/units'
 import type { InsertSize } from '../types/design'
 import { SizeFields } from './editor/SizeFields'
+import { FindMyKindle } from './FindMyKindle'
 import { Button } from './ui/Button'
 
 interface ChooserProps {
@@ -46,11 +54,16 @@ export function ModelChooser({ onChoose, customLabel, selected, disabled, narrow
                 <span className="block text-sm text-ink-soft">
                   {formatMm(size.widthMm)} × {formatMm(size.heightMm)} mm
                 </span>
+                <span className="mt-1 block text-xs text-ink-soft">{m.looks}</span>
+                {SOURCE_LABELS[m.source] && (
+                  <span className="mt-1 block text-xs font-semibold text-wine">{SOURCE_LABELS[m.source]}</span>
+                )}
               </span>
             </button>
           )
         })}
       </div>
+      <FindMyKindle />
       {custom ? (
         <div className="mt-4 space-y-4 rounded-card bg-paper p-5 shadow-card">
           <p className="font-semibold">Medidas de la lámina en milímetros</p>
@@ -68,7 +81,7 @@ export function ModelChooser({ onChoose, customLabel, selected, disabled, narrow
         <Button
           className={`mt-4 ${narrow ? 'w-full' : 'max-sm:w-full'}`}
           disabled={disabled}
-          onClick={() => setCustom(insertSizeFor(KINDLE_MODELS[2]))}
+          onClick={() => setCustom(insertSizeFor(modelById(DEFAULT_MODEL_ID)!))}
         >
           Usar un tamaño personalizado
         </Button>

@@ -1,4 +1,4 @@
-import { CUSTOM_MODEL_ID, insertSizeFor, KINDLE_MODELS } from '../data/kindleModels'
+import { CUSTOM_MODEL_ID, DEFAULT_MODEL_ID, insertSizeFor, KINDLE_MODELS, modelById } from '../data/kindleModels'
 import { DEFAULT_FONT } from '../data/fonts'
 import type { Design, ImageElement, InsertSize, TextElement } from '../types/design'
 import { newId } from './id'
@@ -10,7 +10,7 @@ export function createDesign(modelId: string, customSize?: InsertSize): Design {
     id: newId(),
     name: 'Mi insert',
     modelId: model ? model.id : CUSTOM_MODEL_ID,
-    size: model ? insertSizeFor(model) : (customSize ?? insertSizeFor(KINDLE_MODELS[0])),
+    size: model ? insertSizeFor(model) : (customSize ?? insertSizeFor(modelById(DEFAULT_MODEL_ID)!)),
     background: { type: 'color', color: '#f3d9d0' },
     elements: [],
     createdAt: now,

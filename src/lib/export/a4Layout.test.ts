@@ -14,7 +14,9 @@ const ofModel = (modelId: string, n: number) => {
 
 describe('hojas A4', () => {
   it.each([
+    ['kindle-2026', 2],
     ['kindle-2022', 2],
+    ['paperwhite-2026', 2],
     ['paperwhite-11', 2],
     ['paperwhite-12', 2],
     ['oasis', 2],
